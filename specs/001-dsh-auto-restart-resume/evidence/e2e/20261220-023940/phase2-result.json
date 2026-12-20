@@ -1,0 +1,53 @@
+{
+  "command": "phase2",
+  "ok": true,
+  "startedAt": "2026-12-20T02:39:55+0800",
+  "expect": "PHASE2_COMPLETE",
+  "expectSeen": true,
+  "continuationSeen": true,
+  "shots": [
+    {
+      "name": "03-phase2.png",
+      "path": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-YFwf7E\\shots\\03-phase2.png",
+      "exists": true,
+      "bytes": 73895,
+      "width": 1440,
+      "height": 1080
+    }
+  ],
+  "urlRedacted": "http://127.0.0.1:54108/?token=[REDACTED]",
+  "modalsDismissed": [],
+  "sidebarSessionsInitial": [
+    {
+      "key": "session:session-9e818db0-0420-4e1d-a4ff-1792dde26df6",
+      "text": "新会话",
+      "selected": "true"
+    },
+    {
+      "key": "session:session-f8828b50-b44c-4c30-ae4b-d703e9c9090e",
+      "text": "Two-phase restart tool test\n刚刚",
+      "selected": "false"
+    }
+  ],
+  "sessionActivation": {
+    "method": "data-row-key",
+    "sessionId": "session-f8828b50-b44c-4c30-ae4b-d703e9c9090e",
+    "rows": [
+      {
+        "key": "session:session-f8828b50-b44c-4c30-ae4b-d703e9c9090e",
+        "text": "Two-phase restart tool test\n刚刚",
+        "selected": "true"
+      }
+    ]
+  },
+  "elapsedMs": 7481,
+  "sidebarSessions": [
+    {
+      "key": "session:session-f8828b50-b44c-4c30-ae4b-d703e9c9090e",
+      "text": "Two-phase restart tool test\n刚刚",
+      "selected": "true"
+    }
+  ],
+  "textTail": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\n默认工作区\nTwo-phase restart tool test\n刚刚\n俞航\nTwo-phase restart tool test\n标准模式\n对话\n轨迹\nPhase 1 of the two-phase restart test. Call the tool dsh_restart exactly once with reason \"e2e two-phase\" and continuePrompt \"Phase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.\" Do not do anything else.\n02:39\n已完成\n已完成，用时 1秒\n\nPhase 1 complete — restart requested (req-bdd520d7-0bbc-4ca2-9fe0-a5cf42636537), resume registered.\n\n用量 22.1K tok\n02:39\nPhase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.\n02:39\n已完成\n已完成，用时 1秒\n\nPHASE2_COMPLETE\n\n用量 23.1K tok\n02:39\n发消息或创建任务, / 调用指令, @ 文件或对话\n工作区内修改\n1214\nDeepSeek-V4.1-Flash\nHigh\n2 轮 4 步·484 tok/s\n45.1K tok·缓存命中 97%\n1%",
+  "finishedAt": "2026-12-20T02:40:05+0800"
+}

@@ -1,0 +1,16 @@
+{"ts":1797705584512,"event":"config.created","file":"C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-YFwf7E\\home\\auto-restart\\config.json"}
+{"ts":1797705584520,"event":"supervisor.spawned","pid":72308,"method":"cmd-start","script":"C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-YFwf7E\\home\\profiles\\e2e\\node_modules\\dsh-auto-restart\\src\\supervisor\\main.mjs"}
+{"ts":1797705584520,"event":"supervisor.ensure","running":true,"spawned":true,"pid":72308,"reason":null}
+{"ts":1797705584520,"event":"plugin.start","pid":71788,"bootId":"c4406f33-f6cb-48a5-8fbd-07d71549b47e","homeDir":"C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-YFwf7E\\home\\auto-restart","version":"0.1.0","targetKind":"cli","killPid":71788}
+{"ts":1797705584584,"event":"resume.boot","skipped":true,"reason":"no-active-restart-request","requestId":null,"claimed":0,"resumed":0,"failed":0}
+{"ts":1797705589529,"event":"supervisor.reuse","pid":54284}
+{"ts":1797705590681,"event":"request.created","requestId":"req-bdd520d7-0bbc-4ca2-9fe0-a5cf42636537","mode":"direct","requestedBy":"session-f8828b50-b44c-4c30-ae4b-d703e9c9090e","resumeEntryId":"res-8fb048df-993f-4766-84dd-c16f46c245b0","supersededRequestId":null}
+{"ts":1797705593933,"event":"config.reused","file":"C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-YFwf7E\\home\\auto-restart\\config.json"}
+{"ts":1797705593934,"event":"supervisor.reuse","pid":54284}
+{"ts":1797705593935,"event":"supervisor.ensure","running":true,"spawned":false,"pid":54284,"reason":null}
+{"ts":1797705593935,"event":"plugin.start","pid":72720,"bootId":"e59fef19-906b-4d38-a515-bc1cea63d515","homeDir":"C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-YFwf7E\\home\\auto-restart","version":"0.1.0","targetKind":"cli","killPid":72720}
+{"ts":1797705594531,"event":"resume.claimed","entryId":"res-8fb048df-993f-4766-84dd-c16f46c245b0","sessionId":"session-f8828b50-b44c-4c30-ae4b-d703e9c9090e","status":"resuming","attempt":1,"bootId":"e59fef19-906b-4d38-a515-bc1cea63d515","hostPid":72720}
+{"ts":1797705594585,"event":"resume.delivered","entryId":"res-8fb048df-993f-4766-84dd-c16f46c245b0","sessionId":"session-f8828b50-b44c-4c30-ae4b-d703e9c9090e","status":"resumed","hostPid":72720,"bootId":"e59fef19-906b-4d38-a515-bc1cea63d515","method":"sessionController"}
+{"ts":1797705594585,"event":"resume.boot","skipped":false,"reason":null,"requestId":"req-bdd520d7-0bbc-4ca2-9fe0-a5cf42636537","claimed":1,"resumed":1,"failed":0}
+{"ts":1797705598935,"event":"supervisor.reuse","pid":54284}
+{"ts":1797705603935,"event":"supervisor.reuse","pid":54284}

@@ -2,4 +2,5 @@ node_modules/
 .tmp/
 coverage/
 *.log
+!specs/**/*.log
 .DS_Store

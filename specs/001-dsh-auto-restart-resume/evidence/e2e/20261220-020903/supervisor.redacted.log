@@ -1,0 +1,9 @@
+{"ts":1797703748232,"event":"supervisor.start","pid":64504,"homeDir":"C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-VLPms1\\home\\auto-restart","replacedStale":false,"staleReason":null,"previousHolderPid":null}
+{"ts":1797703754821,"event":"tick.wait","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","mode":"direct","reason":"active","activeCount":1}
+{"ts":1797703755329,"event":"tick.wait","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","mode":"direct","reason":"grace","activeCount":0}
+{"ts":1797703755841,"event":"decision","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","decision":"restart","reason":"direct-grace-met","mode":"direct","attempt":1,"oldHostPid":73072,"oldBootId":"d0424ad4-6a92-4679-88f0-1a2b9ebc338b","killedPid":73072}
+{"ts":1797703755841,"event":"kill","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","pid":73072,"oldHostPid":73072,"oldBootId":"d0424ad4-6a92-4679-88f0-1a2b9ebc338b"}
+{"ts":1797703756287,"event":"kill.done","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","pid":73072,"ok":true,"method":"taskkill","exitCode":0,"stillAlive":false,"error":null}
+{"ts":1797703756287,"event":"launch","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","command":"C:\\Users\\yuhang\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe","argc":9}
+{"ts":1797703756299,"event":"launch.spawned","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","pid":73336}
+{"ts":1797703757833,"event":"ready","requestId":"req-e5579756-79d0-47cb-af8d-0fe6413e2f5b","newHostPid":73336,"newBootId":"d91f7074-547e-4fa6-b4ee-dc6d87d9424a","launchPid":73336}

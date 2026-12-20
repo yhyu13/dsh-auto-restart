@@ -1,0 +1,103 @@
+{
+  "schema": "dsh-auto-restart.timing.v1",
+  "generatedAt": "2026-12-20T12:31:24.663Z",
+  "request": {
+    "id": "req-d6de43b9-02ce-4c75-869c-4609ed9d09a4",
+    "status": "completed",
+    "mode": "direct",
+    "createdAt": 1797769468621,
+    "finishedAt": 1797769526434,
+    "directGraceMs": 2000
+  },
+  "host": {
+    "oldHostPid": 103980,
+    "newHostPid": 99176,
+    "killedPid": 94984,
+    "launchPid": 120272,
+    "oldBootId": "26e82eda-d03f-4422-bce1-8bfb5ce3fa4b",
+    "newBootId": "4f5b7972-dd43-4a42-8014-4498d6f20985"
+  },
+  "resume": {
+    "entryId": "res-6fe6c4ea-5342-4547-a402-943781ec1790",
+    "entryStatus": "resumed",
+    "method": "sessionController",
+    "claimedAt": 1797769533976,
+    "deliveredAt": 1797769544450
+  },
+  "focus": {
+    "at": 1797769542591,
+    "ok": false,
+    "method": "WScript.Shell.AppActivate",
+    "attempts": 3,
+    "error": "NOT_FOCUSED"
+  },
+  "milestones": {
+    "createdAt": 1797769468621,
+    "activeTickAt": 1797769469459,
+    "graceTickAt": 1797769477734,
+    "decisionAt": 1797769479820,
+    "killStartAt": 1797769491968,
+    "killDoneAt": 1797769503777,
+    "launchAt": 1797769503778,
+    "launchSpawnedAt": 1797769507028,
+    "readyAt": 1797769526440,
+    "focusAt": 1797769542591,
+    "resumeClaimedAt": 1797769533976,
+    "resumeDeliveredAt": 1797769544450
+  },
+  "phasesMs": {
+    "requestToActiveMs": 838,
+    "activeToGraceMs": 8275,
+    "graceToDecisionMs": 2086,
+    "requestToDecisionMs": 11199,
+    "decisionToKillMs": 12148,
+    "killDurationMs": 11809,
+    "killDoneToLaunchMs": 1,
+    "launchToSpawnMs": 3250,
+    "launchToReadyMs": 22662,
+    "spawnToReadyMs": 19412,
+    "killDoneToReadyMs": 22663,
+    "killToReadyMs": 34472,
+    "decisionToReadyMs": 46620,
+    "readyToResumeMs": 18010,
+    "focusDelayMs": 16151,
+    "requestToReadyMs": 57819,
+    "requestToResumeMs": 75829
+  },
+  "checks": {
+    "passed": true,
+    "required": 6,
+    "passedRequired": 6,
+    "items": [
+      {
+        "id": "request-completed",
+        "pass": true
+      },
+      {
+        "id": "host-changed",
+        "pass": true
+      },
+      {
+        "id": "boot-changed",
+        "pass": true
+      },
+      {
+        "id": "new-host-ready",
+        "pass": true
+      },
+      {
+        "id": "resume-delivered",
+        "pass": true
+      },
+      {
+        "id": "entry-resumed",
+        "pass": true
+      },
+      {
+        "id": "window-focus-logged",
+        "pass": true,
+        "optional": true
+      }
+    ]
+  }
+}

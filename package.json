@@ -20,7 +20,8 @@
   ],
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
-    "check": "node --check index.js"
+    "check": "node --check index.js",
+    "timing": "node scripts/restart-timing.mjs"
   },
   "keywords": [
     "deepseek-harness",

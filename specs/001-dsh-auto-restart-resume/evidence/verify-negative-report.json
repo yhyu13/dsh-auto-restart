@@ -1,0 +1,18 @@
+{
+  "spec": "001-dsh-auto-restart-resume",
+  "generatedAt": "2026-12-19T19:04:24.180Z",
+  "mode": "negative-self-test",
+  "verdict": "FAIL",
+  "pass": 0,
+  "fail": 1,
+  "skip": 0,
+  "total": 1,
+  "checks": [
+    {
+      "id": "negative-self-test",
+      "status": "fail",
+      "detail": "deliberate failure: this check must make verify exit 1 (proves the verifier is not always-green)",
+      "evidence": null
+    }
+  ]
+}

@@ -1,0 +1,690 @@
+{
+  "version": 1,
+  "mode": "full",
+  "startedAt": "2026-12-19T18:24:42.013Z",
+  "tempRoot": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN",
+  "paths": {
+    "home": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\home",
+    "work": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\work",
+    "autoHome": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\home\\auto-restart",
+    "markerFile": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\marker.jsonl",
+    "shotsDir": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\shots",
+    "tgzDir": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\tgz",
+    "profileDir": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\home\\profiles\\e2e",
+    "hostOut": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\host-out.log",
+    "hostErr": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\host-err.log"
+  },
+  "environment": {
+    "node": "v22.16.0",
+    "platform": "win32",
+    "dshCmd": "C:/Users/yuhang/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd",
+    "copiedCredentials": {
+      ".credentials.yaml": true,
+      ".env": true
+    },
+    "python": [
+      {
+        "python": "python",
+        "version": "Python 3.13.12",
+        "ok": true,
+        "error": null
+      }
+    ],
+    "playwright": {
+      "kind": "python",
+      "command": "python",
+      "version": "Python 3.13.12",
+      "nodeCandidates": [],
+      "nodeFound": []
+    },
+    "timeouts": {
+      "host": 90000,
+      "heartbeat": 60000,
+      "phase1Ui": 150000,
+      "restart": 120000,
+      "url": 30000,
+      "marker": 120000,
+      "phase2Ui": 120000,
+      "readyUi": 90000,
+      "command": 180000
+    },
+    "phase1Prompt": "Phase 1 of the two-phase restart test. Call the tool dsh_restart exactly once with reason \"e2e two-phase\" and continuePrompt \"Phase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.\" Do not do anything else."
+  },
+  "steps": [
+    {
+      "id": "env-dsh-command",
+      "status": "pass",
+      "detail": "dsh command found: C:/Users/yuhang/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd",
+      "at": "2026-12-19T18:24:42.015Z"
+    },
+    {
+      "id": "env-node",
+      "status": "pass",
+      "detail": "Node v22.16.0",
+      "at": "2026-12-19T18:24:42.016Z"
+    },
+    {
+      "id": "env-driver",
+      "status": "pass",
+      "detail": "drive_ui.py present",
+      "at": "2026-12-19T18:24:42.016Z"
+    },
+    {
+      "id": "env-python-playwright",
+      "status": "pass",
+      "detail": "python Python 3.13.12 (import playwright ok)",
+      "at": "2026-12-19T18:24:42.207Z"
+    },
+    {
+      "id": "credentials-.credentials.yaml",
+      "status": "pass",
+      "detail": "copied to isolated DSH_HOME (contents not logged)",
+      "at": "2026-12-19T18:24:42.208Z"
+    },
+    {
+      "id": "credentials-.env",
+      "status": "pass",
+      "detail": "copied to isolated DSH_HOME (contents not logged)",
+      "at": "2026-12-19T18:24:42.209Z"
+    },
+    {
+      "id": "profile-init",
+      "status": "pass",
+      "detail": "isolated profile e2e initialized from default web template (DSH_HOME=<temp>/home)",
+      "at": "2026-12-19T18:24:42.403Z",
+      "evidence": {
+        "exitCode": 0,
+        "bundles": [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web-app"
+        ],
+        "dumpConfigBytes": 46357
+      }
+    },
+    {
+      "id": "pack-fixture",
+      "status": "pass",
+      "detail": "fixture tgz dsh-auto-restart-fixture-0.1.0.tgz (1284 bytes)",
+      "at": "2026-12-19T18:24:42.910Z",
+      "evidence": {
+        "filename": "dsh-auto-restart-fixture-0.1.0.tgz",
+        "bytes": 1284
+      }
+    },
+    {
+      "id": "pack-plugin",
+      "status": "pass",
+      "detail": "plugin tgz dsh-auto-restart-0.1.0.tgz (102594 bytes)",
+      "at": "2026-12-19T18:24:43.446Z",
+      "evidence": {
+        "filename": "dsh-auto-restart-0.1.0.tgz",
+        "bytes": 102594
+      }
+    },
+    {
+      "id": "install-fixture",
+      "status": "pass",
+      "detail": "installed dsh-auto-restart-fixture via dsh-plugin-cli",
+      "at": "2026-12-19T18:24:44.037Z",
+      "evidence": {
+        "method": "dsh-plugin-cli",
+        "exitCode": 0,
+        "dependency": "file:C:/Users/yuhang/AppData/Local/Temp/dsh-auto-restart-e2e-8dtgpN/tgz/dsh-auto-restart-fixture-0.1.0.tgz",
+        "bundles": [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web-app",
+          "dsh-auto-restart-fixture"
+        ],
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "install-plugin",
+      "status": "pass",
+      "detail": "installed dsh-auto-restart via dsh-plugin-cli",
+      "at": "2026-12-19T18:24:44.655Z",
+      "evidence": {
+        "method": "dsh-plugin-cli",
+        "exitCode": 0,
+        "dependency": "file:C:/Users/yuhang/AppData/Local/Temp/dsh-auto-restart-e2e-8dtgpN/tgz/dsh-auto-restart-0.1.0.tgz",
+        "bundles": [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web-app",
+          "dsh-auto-restart-fixture",
+          "dsh-auto-restart"
+        ],
+        "stderrTail": null
+      }
+    },
+    {
+      "id": "dump-config",
+      "status": "pass",
+      "detail": "dump-config lists dsh-auto-restart-fixture and dsh-auto-restart",
+      "at": "2026-12-19T18:24:44.845Z",
+      "evidence": {
+        "exitCode": 0,
+        "outputLength": 46521,
+        "hasFixture": true,
+        "hasPlugin": true,
+        "hasPluginName": true,
+        "stderrTail": ""
+      }
+    },
+    {
+      "id": "host-spawn",
+      "status": "pass",
+      "detail": "launcher pid=44852 (cmd.exe wrapping dsh.cmd, cwd=<temp>/work, DSH_HOME=<temp>/home)",
+      "at": "2026-12-19T18:24:44.850Z"
+    },
+    {
+      "id": "host-url",
+      "status": "pass",
+      "detail": "dsh web URL printed after 1867ms: http://127.0.0.1:49992/?token=[REDACTED]",
+      "at": "2026-12-19T18:24:46.717Z"
+    },
+    {
+      "id": "host-http",
+      "status": "pass",
+      "detail": "tokenized URL reachable HTTP 303 after 24ms",
+      "at": "2026-12-19T18:24:46.742Z"
+    },
+    {
+      "id": "heartbeat-initial",
+      "status": "pass",
+      "detail": "bootId=cb085092-1a5e-4b5c-97b2-253da6174994 hostPid=73680 killPid=73680 (plugin loaded, services={\"jobs\":true,\"sessionController\":true})",
+      "at": "2026-12-19T18:24:46.742Z",
+      "evidence": {
+        "heartbeat": {
+          "version": 1,
+          "bootId": "cb085092-1a5e-4b5c-97b2-253da6174994",
+          "hostPid": 73680,
+          "parentPid": 44852,
+          "killPid": 73680,
+          "targetKind": "cli",
+          "startedAt": 1797704686117,
+          "updatedAt": 1797704686693,
+          "pluginVersion": "0.1.0",
+          "activeAgents": [],
+          "runningJobs": [],
+          "activeCount": 0,
+          "lastActivityAt": 1797704686117,
+          "quietSince": 1797704686117,
+          "services": {
+            "jobs": true,
+            "sessionController": true
+          }
+        }
+      }
+    },
+    {
+      "id": "ui-phase1",
+      "status": "pass",
+      "detail": "phase 1 prompt submitted via Web UI; toolSeen=true watchFileSeen=true elapsedMs=1278",
+      "at": "2026-12-19T18:24:53.936Z",
+      "evidence": {
+        "toolSeen": true,
+        "watchFileSeen": true,
+        "watchFile": {
+          "exists": true,
+          "status": "pending",
+          "id": "req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7"
+        },
+        "send": {
+          "sent": true,
+          "method": "Enter",
+          "composerCleared": true,
+          "error": null
+        },
+        "modalsDismissed": [
+          "继续"
+        ]
+      }
+    },
+    {
+      "id": "restart-observed",
+      "status": "pass",
+      "detail": "hostPid 73680 -> 15384; bootId cb085092-1a5e-4b5c-97b2-253da6174994 -> 3565caa8-3890-42f3-ba25-b418b6122827; request req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7 completed (mode=direct, polls=0)",
+      "at": "2026-12-19T18:24:55.793Z",
+      "evidence": {
+        "checks": {
+          "requestCompleted": true,
+          "bootIdChanged": true,
+          "hostPidChanged": true,
+          "newBootIdRecorded": true,
+          "newHostPidRecorded": true,
+          "oldBootIdRecorded": true,
+          "oldHostPidRecorded": true
+        },
+        "requestId": "req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7",
+        "mode": "direct",
+        "requestedBy": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+        "restart": {
+          "attempt": 1,
+          "startedAt": 1797704693325,
+          "oldHostPid": 73680,
+          "oldBootId": "cb085092-1a5e-4b5c-97b2-253da6174994",
+          "killedPid": 73680,
+          "newHostPid": 15384,
+          "newBootId": "3565caa8-3890-42f3-ba25-b418b6122827",
+          "completedAt": 1797704695731,
+          "error": null,
+          "launchPid": 15384,
+          "launchStartedAt": 1797704694180
+        },
+        "elapsedMs": 1857
+      }
+    },
+    {
+      "id": "new-url",
+      "status": "pass",
+      "detail": "new tokenized URL from logs: http://127.0.0.1:50104/?token=[REDACTED]",
+      "at": "2026-12-19T18:24:55.979Z",
+      "evidence": {
+        "fresh": true,
+        "httpStatus": 303,
+        "waitedMs": 1
+      }
+    },
+    {
+      "id": "phase2-marker",
+      "status": "pass",
+      "detail": "marker phase=2 note=E2E_TWO_PHASE_OK pid=15384 (matches new heartbeat.hostPid=15384)",
+      "at": "2026-12-19T18:24:56.692Z",
+      "evidence": {
+        "marker": {
+          "phase": 2,
+          "note": "E2E_TWO_PHASE_OK",
+          "pid": 15384,
+          "ts": 1797704696604
+        },
+        "waitedMs": 713
+      }
+    },
+    {
+      "id": "resume-registry",
+      "status": "pass",
+      "detail": "registry entry res-0185fc9b-534d-4482-ace3-5d864f8ccf85 resumed for session session-0456aa36-38a9-4580-a165-32da74c8c5b7 (hostPid=15384, bootId=3565caa8-3890-42f3-ba25-b418b6122827)",
+      "at": "2026-12-19T18:24:56.693Z",
+      "evidence": {
+        "entry": {
+          "id": "res-0185fc9b-534d-4482-ace3-5d864f8ccf85",
+          "requestId": "req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7",
+          "sessionId": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+          "continuePrompt": "Phase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.",
+          "cwd": "C:\\Users\\yuhang\\Documents\\deepseek-harness\\default-workspace",
+          "createdAt": 1797704692271,
+          "createdBy": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+          "status": "resumed",
+          "attempts": 1,
+          "resumedAt": 1797704696011,
+          "hostPid": 15384,
+          "bootId": "3565caa8-3890-42f3-ba25-b418b6122827",
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "resume-log",
+      "status": "pass",
+      "detail": "plugin.log contains resume.delivered",
+      "at": "2026-12-19T18:24:56.693Z"
+    },
+    {
+      "id": "session-log",
+      "status": "pass",
+      "detail": "persisted session log contains the Phase 2 continuation message",
+      "at": "2026-12-19T18:24:56.695Z",
+      "evidence": {
+        "sessionsDirExists": true,
+        "files": [
+          {
+            "file": "sessions/--C-Users-yuhang-Documents-deepseek-harness-default-workspace--/session-0456aa36-38a9-4580-a165-32da74c8c5b7/session.v4.jsonl.zstd",
+            "bytes": 35155,
+            "textFound": true,
+            "decompressedBytes": 100562
+          }
+        ],
+        "continuationFound": true,
+        "zstdSupported": true,
+        "note": null
+      }
+    },
+    {
+      "id": "ui-phase2",
+      "status": "pass",
+      "detail": "new URL shows PHASE2_COMPLETE (expectSeen=true, continuationSeen=true, sessionActivation={\"method\":\"data-row-key\",\"sessionId\":\"session-0456aa36-38a9-4580-a165-32da74c8c5b7\",\"rows\":[{\"key\":\"session:session-0456aa36-38a9-4580-a165-32da74c8c5b7\",\"text\":\"Two-Phase Restart E2E Test\\n刚刚\",\"selected\":\"true\"}]})",
+      "at": "2026-12-19T18:25:06.881Z",
+      "evidence": {
+        "exitCode": 0,
+        "expectSeen": true,
+        "continuationSeen": true,
+        "elapsedMs": 7423,
+        "sessionActivation": {
+          "method": "data-row-key",
+          "sessionId": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+          "rows": [
+            {
+              "key": "session:session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+              "text": "Two-Phase Restart E2E Test\n刚刚",
+              "selected": "true"
+            }
+          ]
+        },
+        "sidebarSessions": [
+          {
+            "key": "session:session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+            "text": "Two-Phase Restart E2E Test\n刚刚",
+            "selected": "true"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cleanup",
+      "status": "pass",
+      "detail": "killed own processes (or none alive) and removed temp dir; artifacts copied to evidence dir",
+      "at": "2026-12-19T18:25:09.059Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-start.png",
+      "path": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442\\01-start.png",
+      "exists": true,
+      "bytes": 44594,
+      "width": 1440,
+      "height": 1080,
+      "copiedTo": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442\\01-start.png"
+    },
+    {
+      "name": "02-phase1.png",
+      "path": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442\\02-phase1.png",
+      "exists": true,
+      "bytes": 67487,
+      "width": 1440,
+      "height": 1080,
+      "copiedTo": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442\\02-phase1.png"
+    },
+    {
+      "name": "03-phase2.png",
+      "path": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442\\03-phase2.png",
+      "exists": true,
+      "bytes": 76976,
+      "width": 1440,
+      "height": 1080,
+      "copiedTo": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442\\03-phase2.png"
+    }
+  ],
+  "marker": [
+    {
+      "phase": 2,
+      "note": "E2E_TWO_PHASE_OK",
+      "pid": 15384,
+      "ts": 1797704696604
+    }
+  ],
+  "logs": {
+    "hostOutInitialTail": "dsh web: http://127.0.0.1:49992/?token=[REDACTED]\n",
+    "hostErrInitialTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)\n[llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)\n",
+    "supervisorHostOutTail": "dsh web: http://127.0.0.1:50104/?token=[REDACTED]\n",
+    "supervisorHostErrTail": "[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)\n[llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)\n",
+    "pluginLogTail": "{\"ts\":1797704686117,\"event\":\"config.created\",\"file\":\"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Temp\\\\dsh-auto-restart-e2e-8dtgpN\\\\home\\\\auto-restart\\\\config.json\"}\n{\"ts\":1797704686125,\"event\":\"supervisor.spawned\",\"pid\":11972,\"method\":\"cmd-start\",\"script\":\"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Temp\\\\dsh-auto-restart-e2e-8dtgpN\\\\home\\\\profiles\\\\e2e\\\\node_modules\\\\dsh-auto-restart\\\\src\\\\supervisor\\\\main.mjs\"}\n{\"ts\":1797704686126,\"event\":\"supervisor.ensure\",\"running\":true,\"spawned\":true,\"pid\":11972,\"reason\":null}\n{\"ts\":1797704686126,\"event\":\"plugin.start\",\"pid\":73680,\"bootId\":\"cb085092-1a5e-4b5c-97b2-253da6174994\",\"homeDir\":\"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Temp\\\\dsh-auto-restart-e2e-8dtgpN\\\\home\\\\auto-restart\",\"version\":\"0.1.0\",\"targetKind\":\"cli\",\"killPid\":73680}\n{\"ts\":1797704686191,\"event\":\"resume.boot\",\"skipped\":true,\"reason\":\"no-active-restart-request\",\"requestId\":null,\"claimed\":0,\"resumed\":0,\"failed\":0}\n{\"ts\":1797704691127,\"event\":\"supervisor.reuse\",\"pid\":46364}\n{\"ts\":1797704692273,\"event\":\"request.created\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"mode\":\"direct\",\"requestedBy\":\"session-0456aa36-38a9-4580-a165-32da74c8c5b7\",\"resumeEntryId\":\"res-0185fc9b-534d-4482-ace3-5d864f8ccf85\",\"supersededRequestId\":null}\n{\"ts\":1797704695422,\"event\":\"config.reused\",\"file\":\"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Temp\\\\dsh-auto-restart-e2e-8dtgpN\\\\home\\\\auto-restart\\\\config.json\"}\n{\"ts\":1797704695424,\"event\":\"supervisor.reuse\",\"pid\":46364}\n{\"ts\":1797704695424,\"event\":\"supervisor.ensure\",\"running\":true,\"spawned\":false,\"pid\":46364,\"reason\":null}\n{\"ts\":1797704695424,\"event\":\"plugin.start\",\"pid\":15384,\"bootId\":\"3565caa8-3890-42f3-ba25-b418b6122827\",\"homeDir\":\"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Temp\\\\dsh-auto-restart-e2e-8dtgpN\\\\home\\\\auto-restart\",\"version\":\"0.1.0\",\"targetKind\":\"cli\",\"killPid\":15384}\n{\"ts\":1797704695972,\"event\":\"resume.claimed\",\"entryId\":\"res-0185fc9b-534d-4482-ace3-5d864f8ccf85\",\"sessionId\":\"session-0456aa36-38a9-4580-a165-32da74c8c5b7\",\"status\":\"resuming\",\"attempt\":1,\"bootId\":\"3565caa8-3890-42f3-ba25-b418b6122827\",\"hostPid\":15384}\n{\"ts\":1797704696012,\"event\":\"resume.delivered\",\"entryId\":\"res-0185fc9b-534d-4482-ace3-5d864f8ccf85\",\"sessionId\":\"session-0456aa36-38a9-4580-a165-32da74c8c5b7\",\"status\":\"resumed\",\"hostPid\":15384,\"bootId\":\"3565caa8-3890-42f3-ba25-b418b6122827\",\"method\":\"sessionController\"}\n{\"ts\":1797704696012,\"event\":\"resume.boot\",\"skipped\":false,\"reason\":null,\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"claimed\":1,\"resumed\":1,\"failed\":0}\n{\"ts\":1797704700424,\"event\":\"supervisor.reuse\",\"pid\":46364}\n{\"ts\":1797704705428,\"event\":\"supervisor.reuse\",\"pid\":46364}",
+    "supervisorLogTail": "{\"ts\":1797704686178,\"event\":\"supervisor.start\",\"pid\":46364,\"homeDir\":\"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Temp\\\\dsh-auto-restart-e2e-8dtgpN\\\\home\\\\auto-restart\",\"replacedStale\":false,\"staleReason\":null,\"previousHolderPid\":null}\n{\"ts\":1797704692297,\"event\":\"tick.wait\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"mode\":\"direct\",\"reason\":\"active\",\"activeCount\":1}\n{\"ts\":1797704693327,\"event\":\"decision\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"decision\":\"restart\",\"reason\":\"direct-grace-met\",\"mode\":\"direct\",\"attempt\":1,\"oldHostPid\":73680,\"oldBootId\":\"cb085092-1a5e-4b5c-97b2-253da6174994\",\"killedPid\":73680}\n{\"ts\":1797704693706,\"event\":\"kill\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"pid\":73680,\"oldHostPid\":73680,\"oldBootId\":\"cb085092-1a5e-4b5c-97b2-253da6174994\"}\n{\"ts\":1797704694179,\"event\":\"kill.done\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"pid\":73680,\"ok\":true,\"method\":\"taskkill\",\"exitCode\":0,\"stillAlive\":false,\"error\":null}\n{\"ts\":1797704694180,\"event\":\"launch\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"command\":\"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Programs\\\\DeepSeek Harness\\\\DeepSeek Harness.exe\",\"argc\":9}\n{\"ts\":1797704694193,\"event\":\"launch.spawned\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"pid\":15384}\n{\"ts\":1797704695733,\"event\":\"ready\",\"requestId\":\"req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7\",\"newHostPid\":15384,\"newBootId\":\"3565caa8-3890-42f3-ba25-b418b6122827\",\"launchPid\":15384}",
+    "lock": {
+      "pid": 46364,
+      "startedAt": 1797704686177
+    },
+    "driveReadyTail": "",
+    "drivePhase1Tail": "",
+    "drivePhase2Tail": ""
+  },
+  "result": {
+    "status": "PASS",
+    "exitCode": 0,
+    "mode": "full",
+    "failureReasons": [],
+    "aborted": null,
+    "warnings": [],
+    "summary": "SUMMARY E2E PASS hostPid=73680->15384 bootId=cb085092->3565caa8 marker={\"phase\":2,\"note\":\"E2E_TWO_PHASE_OK\",\"pid\":15384,\"ts\":1797704696604} screenshots=01-start.png(1440x1080,44594B),02-phase1.png(1440x1080,67487B),03-phase2.png(1440x1080,76976B) evidence=C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442"
+  },
+  "initial": {
+    "hostPid": 73680,
+    "bootId": "cb085092-1a5e-4b5c-97b2-253da6174994",
+    "killPid": 73680,
+    "parentPid": 44852,
+    "startedAt": 1797704686117,
+    "pluginVersion": "0.1.0",
+    "services": {
+      "jobs": true,
+      "sessionController": true
+    },
+    "launcherPid": 44852,
+    "urlRedacted": "http://127.0.0.1:49992/?token=[REDACTED]"
+  },
+  "pluginInstalled": true,
+  "phaseResults": {
+    "phase1": {
+      "command": "phase1",
+      "ok": true,
+      "startedAt": "2026-12-20T02:24:46+0800",
+      "shots": [
+        {
+          "name": "01-start.png",
+          "path": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\shots\\01-start.png",
+          "exists": true,
+          "bytes": 44594,
+          "width": 1440,
+          "height": 1080
+        },
+        {
+          "name": "02-phase1.png",
+          "path": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\shots\\02-phase1.png",
+          "exists": true,
+          "bytes": 67487,
+          "width": 1440,
+          "height": 1080
+        }
+      ],
+      "approvalButtons": [],
+      "approvalSeen": false,
+      "toolSeen": true,
+      "watchFileSeen": true,
+      "urlRedacted": "http://127.0.0.1:49992/?token=[REDACTED]",
+      "modalsDismissed": [
+        "继续"
+      ],
+      "sessionIdBefore": null,
+      "composer": {
+        "kind": "contenteditable",
+        "width": 770,
+        "height": 52
+      },
+      "send": {
+        "sent": true,
+        "method": "Enter",
+        "composerCleared": true,
+        "error": null
+      },
+      "sentAt": 1797704692.0260031,
+      "watchFile": {
+        "exists": true,
+        "status": "pending",
+        "id": "req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7"
+      },
+      "residualTail": "新会话 Ctrl + Alt + N 插件 自动化任务 更多 工作区 默认工作区 Two-Phase Restart E2E Test 刚刚 俞航 Two-Phase Restart E2E Test 标准模式 对话 轨迹  02:24 已完成 已完成，用时 1秒 I've called dsh_restart once with the given reason and continuePrompt. The restart is queued and the Phase 2 continuation is registered (res-0185fc9b-534d-4482-ace3-5d864f8ccf85). 用量 22K tok 02:24 发消息或创建任务, / 调用指令, @ 文件或对话 工作区内修改 1214 DeepSeek-V4.1-Flash High 1 轮 2 步·407 tok/s 22K tok·缓存命中 95% 1%",
+      "pageClosed": false,
+      "elapsedMs": 1278,
+      "sidebarSessions": [
+        {
+          "key": "session:session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+          "text": "Two-Phase Restart E2E Test\n刚刚",
+          "selected": "true"
+        }
+      ],
+      "textTail": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\n默认工作区\nTwo-Phase Restart E2E Test\n刚刚\n俞航\nTwo-Phase Restart E2E Test\n标准模式\n对话\n轨迹\nPhase 1 of the two-phase restart test. Call the tool dsh_restart exactly once with reason \"e2e two-phase\" and continuePrompt \"Phase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.\" Do not do anything else.\n02:24\n已完成\n已完成，用时 1秒\n\nI've called dsh_restart once with the given reason and continuePrompt. The restart is queued and the Phase 2 continuation is registered (res-0185fc9b-534d-4482-ace3-5d864f8ccf85).\n\n用量 22K tok\n02:24\n发消息或创建任务, / 调用指令, @ 文件或对话\n工作区内修改\n1214\nDeepSeek-V4.1-Flash\nHigh\n1 轮 2 步·407 tok/s\n22K tok·缓存命中 95%\n1%",
+      "storageOut": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\ui-storage.json",
+      "finishedAt": "2026-12-20T02:24:53+0800"
+    },
+    "phase2": {
+      "command": "phase2",
+      "ok": true,
+      "startedAt": "2026-12-20T02:24:56+0800",
+      "expect": "PHASE2_COMPLETE",
+      "expectSeen": true,
+      "continuationSeen": true,
+      "shots": [
+        {
+          "name": "03-phase2.png",
+          "path": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-auto-restart-e2e-8dtgpN\\shots\\03-phase2.png",
+          "exists": true,
+          "bytes": 76976,
+          "width": 1440,
+          "height": 1080
+        }
+      ],
+      "urlRedacted": "http://127.0.0.1:50104/?token=[REDACTED]",
+      "modalsDismissed": [],
+      "sidebarSessionsInitial": [
+        {
+          "key": "session:session-428b2f34-c0bc-42a2-9ba0-5ec68b0cc2e9",
+          "text": "新会话",
+          "selected": "true"
+        },
+        {
+          "key": "session:session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+          "text": "Two-Phase Restart E2E Test\n刚刚",
+          "selected": "false"
+        }
+      ],
+      "sessionActivation": {
+        "method": "data-row-key",
+        "sessionId": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+        "rows": [
+          {
+            "key": "session:session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+            "text": "Two-Phase Restart E2E Test\n刚刚",
+            "selected": "true"
+          }
+        ]
+      },
+      "elapsedMs": 7423,
+      "sidebarSessions": [
+        {
+          "key": "session:session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+          "text": "Two-Phase Restart E2E Test\n刚刚",
+          "selected": "true"
+        }
+      ],
+      "textTail": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\n默认工作区\nTwo-Phase Restart E2E Test\n刚刚\n俞航\nTwo-Phase Restart E2E Test\n标准模式\n对话\n轨迹\nPhase 1 of the two-phase restart test. Call the tool dsh_restart exactly once with reason \"e2e two-phase\" and continuePrompt \"Phase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.\" Do not do anything else.\n02:24\n已完成\n已完成，用时 1秒\n\nI've called dsh_restart once with the given reason and continuePrompt. The restart is queued and the Phase 2 continuation is registered (res-0185fc9b-534d-4482-ace3-5d864f8ccf85).\n\n用量 22K tok\n02:24\nPhase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.\n02:24\n已完成\n已完成，用时 1秒\n\nPHASE2_COMPLETE\n\n用量 23.1K tok\n02:24\n发消息或创建任务, / 调用指令, @ 文件或对话\n工作区内修改\n1214\nDeepSeek-V4.1-Flash\nHigh\n2 轮 4 步·402 tok/s\n45.1K tok·缓存命中 96%\n1%",
+      "finishedAt": "2026-12-20T02:25:06+0800"
+    }
+  },
+  "request": {
+    "version": 1,
+    "id": "req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7",
+    "status": "completed",
+    "mode": "direct",
+    "createdAt": 1797704692270,
+    "requestedBy": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+    "reason": "e2e two-phase",
+    "otherActiveAtRequest": 0,
+    "activeAtRequest": 1,
+    "pollIntervalMs": 2000,
+    "idleWindowMs": 1000,
+    "directGraceMs": 500,
+    "polls": [],
+    "nextPollAt": null,
+    "restart": {
+      "attempt": 1,
+      "startedAt": 1797704693325,
+      "oldHostPid": 73680,
+      "oldBootId": "cb085092-1a5e-4b5c-97b2-253da6174994",
+      "killedPid": 73680,
+      "newHostPid": 15384,
+      "newBootId": "3565caa8-3890-42f3-ba25-b418b6122827",
+      "completedAt": 1797704695731,
+      "error": null,
+      "launchPid": 15384,
+      "launchStartedAt": 1797704694180
+    },
+    "finishedAt": 1797704695731,
+    "error": null
+  },
+  "heartbeatFinal": {
+    "version": 1,
+    "bootId": "3565caa8-3890-42f3-ba25-b418b6122827",
+    "hostPid": 15384,
+    "parentPid": 46364,
+    "killPid": 15384,
+    "targetKind": "cli",
+    "startedAt": 1797704695423,
+    "updatedAt": 1797704706712,
+    "pluginVersion": "0.1.0",
+    "activeAgents": [],
+    "runningJobs": [],
+    "activeCount": 0,
+    "lastActivityAt": 1797704696724,
+    "quietSince": 1797704696883,
+    "services": {
+      "jobs": true,
+      "sessionController": true
+    }
+  },
+  "registry": {
+    "version": 1,
+    "entries": [
+      {
+        "id": "res-0185fc9b-534d-4482-ace3-5d864f8ccf85",
+        "requestId": "req-94dfe7aa-3a7f-47be-b747-ba1cdc242aa7",
+        "sessionId": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+        "continuePrompt": "Phase 2: call the tool e2e_phase_mark with phase 2 and note E2E_TWO_PHASE_OK, then reply PHASE2_COMPLETE. Do not call any other tool.",
+        "cwd": "C:\\Users\\yuhang\\Documents\\deepseek-harness\\default-workspace",
+        "createdAt": 1797704692271,
+        "createdBy": "session-0456aa36-38a9-4580-a165-32da74c8c5b7",
+        "status": "resumed",
+        "attempts": 1,
+        "resumedAt": 1797704696011,
+        "hostPid": 15384,
+        "bootId": "3565caa8-3890-42f3-ba25-b418b6122827",
+        "error": null
+      }
+    ]
+  },
+  "after": {
+    "hostPid": 15384,
+    "bootId": "3565caa8-3890-42f3-ba25-b418b6122827",
+    "killPid": 15384,
+    "startedAt": 1797704695423,
+    "urlRedacted": "http://127.0.0.1:50104/?token=[REDACTED]"
+  },
+  "sessionLogs": {
+    "sessionsDirExists": true,
+    "files": [
+      {
+        "file": "sessions/--C-Users-yuhang-Documents-deepseek-harness-default-workspace--/session-0456aa36-38a9-4580-a165-32da74c8c5b7/session.v4.jsonl.zstd",
+        "bytes": 35155,
+        "textFound": true,
+        "decompressedBytes": 100562
+      }
+    ],
+    "continuationFound": true,
+    "zstdSupported": true,
+    "note": null
+  },
+  "evidenceDir": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\specs\\001-dsh-auto-restart-resume\\evidence\\e2e\\20261220-022442",
+  "process": {
+    "launcherPid": 44852,
+    "kills": [
+      {
+        "pid": 46364,
+        "ran": true,
+        "reason": "supervisor lock pid (cmdline matches temp home)",
+        "code": 0,
+        "out": "�ɹ�: ����ֹ PID 15384 (���� PID 46364 �ӽ���)�Ľ��̡�\r\n�ɹ�: ����ֹ PID 46364 (���� PID 11972 �ӽ���)�Ľ��̡�",
+        "err": ""
+      }
+    ],
+    "tempKept": false
+  },
+  "finishedAt": "2026-12-19T18:25:09.059Z"
+}

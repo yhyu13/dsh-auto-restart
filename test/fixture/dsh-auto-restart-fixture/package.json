@@ -1,0 +1,21 @@
+{
+  "name": "dsh-auto-restart-fixture",
+  "version": "0.1.0",
+  "description": "E2E fixture plugin for dsh-auto-restart: registers a safe e2e_phase_mark tool that appends a marker line to E2E_MARKER_FILE.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

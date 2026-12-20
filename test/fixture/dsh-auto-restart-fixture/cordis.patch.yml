@@ -1,0 +1,4 @@
+# dsh-auto-restart-fixture — E2E-only marker tool (no network, no approvals).
+- insert:
+    - id: dsh-auto-restart-fixture
+      name: dsh-auto-restart-fixture

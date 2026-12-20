@@ -1,0 +1,5 @@
+# dsh-auto-restart — agent-triggered safe restart + explicit session resume.
+# Host plugin only; the external supervisor is a detached Node process.
+- insert:
+    - id: dsh-auto-restart
+      name: dsh-auto-restart

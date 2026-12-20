@@ -1,0 +1,40 @@
+{
+  "name": "dsh-auto-restart",
+  "version": "0.1.0",
+  "description": "Agent-triggered safe restart for DeepSeek Harness with explicit session resume registry.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./supervisor": "./src/supervisor/main.mjs",
+    "./shared": "./src/shared/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "src",
+    "test",
+    "scripts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "node --check index.js"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "restart",
+    "session-resume"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "spec": "001-dsh-auto-restart-resume",
+  "generatedAt": "2026-12-19T19:04:21.681Z",
+  "mode": "full",
+  "verdict": "FAIL",
+  "pass": 13,
+  "fail": 1,
+  "skip": 0,
+  "total": 14,
+  "checks": [
+    {
+      "id": "unit-npm-test",
+      "status": "pass",
+      "detail": "exit=0 tests=85 pass=84 fail=0 stderr=",
+      "evidence": null
+    },
+    {
+      "id": "integration-real-process",
+      "status": "pass",
+      "detail": "exit=0 checks=13 tail=rect :: pid=66140\nPASS deferred_active_poll_recorded :: poll1={\"decision\":\"wait\",\"reason\":\"activity\",\"active\":1}\nPASS deferred_restart_only_at_poll :: pollCount=2\nPASS deferred_old_host_killed :: old=55924 new=13688\nPASS deferred_new_boot\nPASS supervisor_survived_deferred :: pid=66140\nPASS supervisor_log_events :: events=supervisor.start,tick.wait,decision,kill,kill.done,launch,launch.spawned,ready,poll\nINTEGRATION PASS checks=13 temp=C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-ar-integration-LP9PDS\n",
+      "evidence": null
+    },
+    {
+      "id": "e2e-evidence",
+      "status": "pass",
+      "detail": "latestDir=specs/001-dsh-auto-restart-resume/evidence/e2e/20261220-023940 (dirs=4) result=PASS/0 steps=25 allPass=true phase2Checks=true fingerprintMatch=true currentHash=924ec3c91343 evidenceHash=924ec3c91343",
+      "evidence": "specs/001-dsh-auto-restart-resume/evidence/e2e/20261220-023940"
+    },
+    {
+      "id": "workbench-self-check",
+      "status": "pass",
+      "detail": "exit=0 tail=sent, min-width 1000px\n[pass] links-relative-and-targets — 19 hrefs, all relative; 16 STATE links match files (pending allowed)\n[pass] static-nojs-fallback — static markup before <script> contains noscript, architecture SVG, mermaid pre, plan/category/session/link fallback and key numbers\n[pass] structure-size — 89344 bytes, 1200 lines, lang=zh-CN + viewport meta present\nSUMMARY: 9/9 pass, 0 fail\n",
+      "evidence": null
+    },
+    {
+      "id": "workbench-negative-self-test",
+      "status": "pass",
+      "detail": "exit=0 tail=mismatch: line 20: workbench=\"  P --> F[\"S14 Handoff 已改动<br/>T021-T022\"]\" vs dependencies.md=\"  P --> F[\"S14 H\n[self-test pass] non-relative-link -> links-relative-and-targets failed as expected: href/path mismatch: handoff | static fallback missing link: handoff\nSELF-TEST SUMMARY: 7/7 pass, 0 fail\n",
+      "evidence": null
+    },
+    {
+      "id": "required-docs",
+      "status": "pass",
+      "detail": "16 files present",
+      "evidence": null
+    },
+    {
+      "id": "tasks-all-done",
+      "status": "pass",
+      "detail": "tasks=22 unchecked= missing=",
+      "evidence": null
+    },
+    {
+      "id": "screenshots",
+      "status": "pass",
+      "detail": "workbench-v1-initial.png=1440x6737/1071431B workbench-v1-final.png=1440x7283/1086168B workbench-v1-mobile-390.png=390x13551/942354B e2e-01-start.png=1440x1080/44594B e2e-02-phase1.png=1440x1080/65072B e2e-03-phase2.png=1440x1080/73895B",
+      "evidence": null
+    },
+    {
+      "id": "deliverables-links",
+      "status": "pass",
+      "detail": "links=27 broken=none manifest=ok",
+      "evidence": null
+    },
+    {
+      "id": "review-records",
+      "status": "pass",
+      "detail": "missing=none r1Bad=none declaredModels=arch:deepseek-v4-pro,security:deepseek-flash,minimal:deepseek-flash uniqueModels=deepseek-v4-pro/deepseek-flash blockerIds=14 r2Placeholders=false r2Unresolved=none r2Converged=true",
+      "evidence": null
+    },
+    {
+      "id": "council-distinct-models",
+      "status": "fail",
+      "detail": "distinctModels=2 [deepseek-v4-pro, deepseek-flash] declared=arch:deepseek-v4-pro,security:deepseek-flash,minimal:deepseek-flash — A6 NOT FULLY MET: 3 seats returned but only 2 distinct models; third distinct routes blocked (vllm-sr d3-ultra/d3-turbo declined by router safety guard; xd/local-kilo/local-claude-code/local-cursor-cli/local-copilot-cli/local-qoder failed; Kilo free models hung or produced invalid output; no Ollama/Codex).",
+      "evidence": null
+    },
+    {
+      "id": "acceptance-traceability",
+      "status": "pass",
+      "detail": "A1-A8 defined in spec §9 and traced in evidence E8",
+      "evidence": null
+    },
+    {
+      "id": "no-raw-token-leak",
+      "status": "pass",
+      "detail": "no raw token=[...] in evidence/deliverables/workbench/docs",
+      "evidence": null
+    },
+    {
+      "id": "desktop-untouched-record",
+      "status": "pass",
+      "detail": "MANUAL RECORD (text attestation in evidence.md): real Desktop DryRun hash_unchanged=True; verify does not re-hash the user profile",
+      "evidence": null
+    }
+  ]
+}

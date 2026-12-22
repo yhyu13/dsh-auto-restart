@@ -12,6 +12,8 @@ import {
   isReadyHeartbeat,
   verifyProcessIdentity,
   focusProcessWindow,
+  captureWindowGeometry,
+  restoreWindowGeometry,
 } from '../src/supervisor/runner.mjs'
 import { createPaths } from '../src/shared/paths.mjs'
 
@@ -424,4 +426,93 @@ test('focusProcessWindow: AppActivate(pid) result reported; unsupported platform
   const invalid = focusProcessWindow(0, { platform: 'win32' })
   assert.equal(invalid.ok, false)
   assert.equal(invalid.error, 'INVALID_PID')
+})
+
+test('captureWindowGeometry parses placement JSON, drops title, validates rects and platform', () => {
+  const payload = {
+    ok: true, schema: 'dsh-auto-restart.window.v1', pid: 4321, hwnd: '0x123', title: 'DeepSeek Harness',
+    rect: { left: -7, top: -7, right: 2759, bottom: 1129 },
+    normalRect: { left: 728, top: 150, right: 2023, bottom: 979 },
+    showCmd: 3, maximized: true, minimized: false, capturedAt: '2026-12-22T12:00:00.000Z',
+  }
+  let captured = null
+  const ok = captureWindowGeometry(4321, {
+    platform: 'win32',
+    spawnSyncImpl: (cmd, args, opts) => {
+      captured = { cmd, args, opts }
+      return { status: 0, stdout: JSON.stringify(payload) + '\r\n', stderr: '' }
+    },
+  })
+  assert.equal(ok.ok, true)
+  assert.equal(ok.showCmd, 3)
+  assert.equal(ok.maximized, true)
+  assert.equal(ok.minimized, false)
+  assert.equal(ok.normalRect.left, 728)
+  assert.equal(ok.title, undefined, 'no window title persisted in the snapshot')
+  assert.equal(captured.cmd, 'powershell.exe')
+  assert.ok(captured.args.includes('-File'))
+  assert.ok(captured.args.join(' ').includes('-Mode capture -ProcessId 4321'))
+  assert.equal(captured.opts.windowsHide, true)
+
+  const badRect = captureWindowGeometry(4321, {
+    platform: 'win32',
+    spawnSyncImpl: () => ({ status: 0, stdout: JSON.stringify({ ...payload, normalRect: { left: 0, top: 0, right: 0, bottom: 0 } }), stderr: '' }),
+  })
+  assert.equal(badRect.ok, false)
+  assert.equal(badRect.error, 'INVALID_WINDOW_RECT')
+  const notFound = captureWindowGeometry(4321, {
+    platform: 'win32',
+    spawnSyncImpl: () => ({ status: 0, stdout: '{"ok":false,"error":"WINDOW_NOT_FOUND"}', stderr: '' }),
+  })
+  assert.equal(notFound.ok, false)
+  assert.equal(notFound.error, 'WINDOW_NOT_FOUND')
+  const skipped = captureWindowGeometry(4321, { platform: 'linux' })
+  assert.equal(skipped.skipped, true)
+  assert.equal(captureWindowGeometry(0, { platform: 'win32' }).error, 'INVALID_PID')
+})
+
+test('restoreWindowGeometry waits with launchPid/hostPid and sends a validated snapshot', () => {
+  let captured = null
+  const snapshot = {
+    ok: true, normalRect: { left: 728, top: 150, right: 2023, bottom: 979 }, showCmd: 3,
+    maximized: true, minimized: false, title: 'must-not-be-sent', hwnd: '0x1',
+  }
+  const result = restoreWindowGeometry(snapshot, {
+    platform: 'win32', launchPid: 4321, hostPid: 5555, timeoutMs: 7000, pollMs: 120,
+    spawnSyncImpl: (cmd, args, opts) => {
+      captured = { cmd, args, opts }
+      return { status: 0, stdout: '{"ok":true,"focusOk":true,"placementOk":true,"method":"SetForegroundWindow","pid":4321,"attempts":3,"waitedMs":250}', stderr: '' }
+    },
+  })
+  assert.equal(result.ok, true)
+  assert.equal(result.method, 'SetForegroundWindow')
+  assert.ok(captured.args.join(' ').includes('-Mode restore -ProcessIds 4321'))
+  assert.equal(captured.args.join(' ').includes('4321,5555'), false, 'hostPid is not an automatic restore fallback')
+  assert.ok(captured.args.join(' ').includes('-TimeoutMs 7000'))
+  assert.ok(captured.args.join(' ').includes('-PollMs 120'))
+  const i = captured.args.indexOf('-SnapshotBase64')
+  const sent = JSON.parse(Buffer.from(captured.args[i + 1], 'base64').toString('utf8'))
+  assert.equal(sent.normalRect.left, 728)
+  assert.equal(sent.showCmd, 3)
+  assert.equal(sent.maximized, true)
+  assert.equal(sent.schema, 'dsh-auto-restart.window.v1')
+  assert.equal(sent.title, undefined)
+
+  const focusOnly = restoreWindowGeometry(null, {
+    platform: 'win32', launchPid: 4321,
+    spawnSyncImpl: (cmd, args) => {
+      captured = { args }
+      return { status: 0, stdout: '{"ok":true,"focusOk":true,"placementAttempted":false,"method":"SwitchToThisWindow"}', stderr: '' }
+    },
+  })
+  assert.equal(focusOnly.ok, true)
+  const j = captured.args.indexOf('-SnapshotBase64')
+  assert.equal(captured.args[j + 1], '')
+  const invalid = restoreWindowGeometry(snapshot, {
+    platform: 'win32', launchPid: null, hostPid: null,
+    spawnSyncImpl: () => { throw new Error('should not be called') },
+  })
+  assert.equal(invalid.ok, false)
+  assert.equal(invalid.error, 'INVALID_PID')
+  assert.equal(restoreWindowGeometry(snapshot, { platform: 'linux' }).skipped, true)
 })

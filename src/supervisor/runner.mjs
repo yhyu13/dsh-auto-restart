@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { spawn as defaultSpawn, spawnSync as defaultSpawnSync } from 'node:child_process'
 import {
   readJson as sharedReadJson,
@@ -137,6 +138,122 @@ export function focusProcessWindow(pid, opts = {}) {
     }
   } catch (error) {
     return { ok: false, pid: target, method: 'WScript.Shell.AppActivate', error: errorText(error) }
+  }
+}
+
+function parseWindowHelperOutput(stdout) {
+  const text = stdout != null ? String(stdout).trim() : ''
+  if (!text) return null
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+  for (let i = lines.length - 1; i >= 0; i--) {
+    try {
+      const value = JSON.parse(lines[i])
+      if (value && typeof value === 'object') return value
+    } catch { /* try the previous line */ }
+  }
+  return null
+}
+
+function windowHelperDefaults(opts = {}) {
+  return {
+    spawnSyncImpl: typeof opts.spawnSyncImpl === 'function' ? opts.spawnSyncImpl : defaultSpawnSync,
+    powershell: opts.powershellPath ?? 'powershell.exe',
+    scriptPath: opts.windowScriptPath ?? fileURLToPath(new URL('../../scripts/win-window.ps1', import.meta.url)),
+    platform: opts.platform ?? process.platform,
+  }
+}
+
+function validWindowRect(rect) {
+  if (!rect || typeof rect !== 'object') return false
+  const left = Number(rect.left), top = Number(rect.top), right = Number(rect.right), bottom = Number(rect.bottom)
+  return [left, top, right, bottom].every(Number.isFinite) && right > left && bottom > top && [left, top, right, bottom].every((v) => Math.abs(v) <= 1000000)
+}
+
+/**
+ * Windows only: capture the top-level DSH window placement before a restart.
+ * Returns a small, versioned snapshot (no window title); never throws.
+ */
+export function captureWindowGeometry(pid, opts = {}) {
+  const target = normalizePid(pid)
+  const defaults = windowHelperDefaults(opts)
+  if (target === null) return { ok: false, error: 'INVALID_PID' }
+  if (defaults.platform !== 'win32') return { ok: false, skipped: true, error: 'UNSUPPORTED_PLATFORM' }
+  try {
+    const res = defaults.spawnSyncImpl(defaults.powershell, [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', defaults.scriptPath,
+      '-Mode', 'capture', '-ProcessId', String(target),
+    ], { windowsHide: true, encoding: 'utf8', timeout: 12000 })
+    const payload = parseWindowHelperOutput(res?.stdout)
+    if (!payload) return { ok: false, pid: target, method: 'Win32.GetWindowPlacement', error: res?.error ? errorText(res.error) : 'NO_JSON_OUTPUT' }
+    if (payload.ok !== true) return { ok: false, pid: target, method: 'Win32.GetWindowPlacement', error: payload.error ?? 'WINDOW_NOT_FOUND' }
+    if (!validWindowRect(payload.rect) || !validWindowRect(payload.normalRect)) {
+      return { ok: false, pid: target, method: 'Win32.GetWindowPlacement', error: 'INVALID_WINDOW_RECT' }
+    }
+    return {
+      ok: true,
+      schema: payload.schema ?? 'dsh-auto-restart.window.v1',
+      pid: target,
+      rect: payload.rect,
+      normalRect: payload.normalRect,
+      showCmd: Number(payload.showCmd),
+      placementFlags: Number.isFinite(Number(payload.placementFlags)) ? Number(payload.placementFlags) : 0,
+      maximized: payload.maximized === true,
+      minimized: payload.minimized === true,
+      restoreToMaximized: payload.restoreToMaximized === true,
+      capturedAt: payload.capturedAt ?? null,
+      method: 'Win32.GetWindowPlacement',
+    }
+  } catch (error) {
+    return { ok: false, pid: target, method: 'Win32.GetWindowPlacement', error: errorText(error) }
+  }
+}
+
+/**
+ * Windows only: wait for the freshly launched window, apply the captured
+ * placement when available, then try to bring it to the foreground.
+ * The helper tries SetForegroundWindow / AttachThreadInput / AllowSetForegroundWindow /
+ * SwitchToThisWindow and reports what actually worked; never throws.
+ */
+export function restoreWindowGeometry(snapshot, opts = {}) {
+  const defaults = windowHelperDefaults(opts)
+  if (defaults.platform !== 'win32') return { ok: false, skipped: true, error: 'UNSUPPORTED_PLATFORM' }
+  const rawPids = Array.isArray(opts.pids) ? opts.pids : [opts.launchPid]
+  const pids = [...new Set(rawPids.map(normalizePid).filter((p) => p !== null))]
+  if (pids.length === 0) return { ok: false, error: 'INVALID_PID' }
+  const timeoutMs = toPositiveInt(opts.timeoutMs, 30000)
+  const pollMs = toPositiveInt(opts.pollMs, 250)
+  let safeSnapshot = null
+  if (snapshot && typeof snapshot === 'object' && snapshot.ok === true && validWindowRect(snapshot.normalRect) && Number.isFinite(Number(snapshot.showCmd))) {
+    safeSnapshot = {
+      schema: 'dsh-auto-restart.window.v1',
+      normalRect: {
+        left: Number(snapshot.normalRect.left),
+        top: Number(snapshot.normalRect.top),
+        right: Number(snapshot.normalRect.right),
+        bottom: Number(snapshot.normalRect.bottom),
+      },
+      showCmd: Number(snapshot.showCmd),
+      maximized: snapshot.maximized === true,
+      minimized: snapshot.minimized === true,
+      restoreToMaximized: snapshot.restoreToMaximized === true,
+    }
+  }
+  const base64 = safeSnapshot ? Buffer.from(JSON.stringify(safeSnapshot), 'utf8').toString('base64') : ''
+  try {
+    const res = defaults.spawnSyncImpl(defaults.powershell, [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', defaults.scriptPath,
+      '-Mode', 'restore', '-ProcessIds', pids.join(','),
+      '-SnapshotBase64', base64, '-TimeoutMs', String(timeoutMs), '-PollMs', String(pollMs),
+      '-SettleMs', String(toPositiveInt(opts.settleMs, 15000)),
+      '-ExpectedPath', String(opts.expectedImagePath ?? ''),
+      '-MinStartMs', String(Number.isFinite(Number(opts.launchStartedAt)) ? Number(opts.launchStartedAt) : 0),
+      '-MaxStartMs', String(Number.isFinite(Number(opts.launchStartedAt)) && Number(opts.launchStartedAt) > 0 ? Number(opts.launchStartedAt) + 120000 : 0),
+    ], { windowsHide: true, encoding: 'utf8', timeout: timeoutMs + 15000 })
+    const payload = parseWindowHelperOutput(res?.stdout)
+    if (!payload) return { ok: false, focusOk: false, error: res?.error ? errorText(res.error) : 'NO_JSON_OUTPUT' }
+    return payload
+  } catch (error) {
+    return { ok: false, focusOk: false, error: errorText(error) }
   }
 }
 

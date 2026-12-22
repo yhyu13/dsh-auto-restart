@@ -79,6 +79,8 @@ export function createSupervisorLoop(options = {}) {
     waitForNewHeartbeat: typeof injectedRunner.waitForNewHeartbeat === 'function' ? injectedRunner.waitForNewHeartbeat : defaultRunner.waitForNewHeartbeat,
     verifyProcessIdentity: typeof injectedRunner.verifyProcessIdentity === 'function' ? injectedRunner.verifyProcessIdentity : defaultRunner.verifyProcessIdentity,
     focusWindow: typeof injectedRunner.focusWindow === 'function' ? injectedRunner.focusWindow : (Object.keys(injectedRunner).length === 0 && typeof defaultRunner.focusProcessWindow === 'function' ? defaultRunner.focusProcessWindow : null),
+    captureWindow: typeof injectedRunner.captureWindow === 'function' ? injectedRunner.captureWindow : (Object.keys(injectedRunner).length === 0 && typeof defaultRunner.captureWindowGeometry === 'function' ? defaultRunner.captureWindowGeometry : null),
+    restoreWindow: typeof injectedRunner.restoreWindow === 'function' ? injectedRunner.restoreWindow : (Object.keys(injectedRunner).length === 0 && typeof defaultRunner.restoreWindowGeometry === 'function' ? defaultRunner.restoreWindowGeometry : null),
   }
   const readyPollMs = toPositiveInt(options.readyPollMs, 250)
   const readyHeartbeatPollMs = toPositiveInt(options.readyHeartbeatPollMs, 100)
@@ -97,6 +99,7 @@ export function createSupervisorLoop(options = {}) {
     newHostPid: null,
     newBootId: null,
     startedAt: null,
+    windowSnapshot: null,
   }
 
   let lastConfig = null
@@ -121,6 +124,7 @@ export function createSupervisorLoop(options = {}) {
     st.newHostPid = null
     st.newBootId = null
     st.startedAt = null
+    st.windowSnapshot = null
   }
 
   function getConfig() {
@@ -166,6 +170,86 @@ export function createSupervisorLoop(options = {}) {
     }
     emit({ event: 'failed', requestId: id, error, stage: failedStage })
     resetPhase()
+  }
+
+  async function restoreWindowAfterReady({ requestId, launchPid, hostPid, snapshot, fallbackPid = null, expectedImagePath = '', launchStartedAt = 0 }) {
+    if (typeof runner.restoreWindow === 'function') {
+      const timeoutMs = toPositiveInt(options.windowRestoreTimeoutMs, 30000)
+      const pollMs = toPositiveInt(options.windowRestorePollMs, 250)
+      let restore = null
+      let spawnAttempts = 0
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        spawnAttempts = attempt
+        try {
+          restore = await runner.restoreWindow(snapshot, { launchPid, hostPid, timeoutMs, pollMs, settleMs: toPositiveInt(options.windowRestoreSettleMs, 15000), expectedImagePath, launchStartedAt })
+        } catch (error) {
+          restore = { ok: false, focusOk: false, placementOk: false, error: 'RESTORE_ERROR: ' + errorText(error) }
+        }
+        if (restore && restore.ok) break
+        if (attempt < 2) {
+          try { await sleepFn(500) } catch { /* ignore */ }
+        }
+      }
+      const targetPid = restore && restore.pid != null ? restore.pid : (launchPid ?? hostPid ?? null)
+      const error = restore && restore.error ? String(restore.error).slice(0, 200) : null
+      emit({
+        event: 'window.restore',
+        requestId,
+        pid: targetPid,
+        ok: Boolean(restore && restore.ok),
+        focusOk: Boolean(restore && restore.focusOk),
+        placementAttempted: Boolean(restore && restore.placementAttempted),
+        placementOk: Boolean(restore && restore.placementOk),
+        visible: Boolean(restore && restore.visible),
+        method: restore && restore.method ? restore.method : null,
+        attempts: restore && restore.attempts != null ? restore.attempts : spawnAttempts,
+        waitedMs: restore && restore.waitedMs != null ? restore.waitedMs : null,
+        error,
+        snapshot: snapshot ? {
+          showCmd: snapshot.showCmd ?? null,
+          maximized: Boolean(snapshot.maximized),
+          minimized: Boolean(snapshot.minimized),
+          normalRect: snapshot.normalRect ?? null,
+        } : null,
+      })
+      emit({
+        event: 'window.focus',
+        requestId,
+        pid: targetPid,
+        ok: Boolean(restore && restore.focusOk),
+        method: restore && restore.method ? restore.method : null,
+        attempts: restore && restore.attempts != null ? restore.attempts : spawnAttempts,
+        error,
+        placementOk: Boolean(restore && restore.placementOk),
+      })
+      return
+    }
+    if (typeof runner.focusWindow === 'function') {
+      const focusTarget = fallbackPid ?? launchPid ?? hostPid ?? null
+      let focus = null
+      let focusAttempts = 0
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        focusAttempts = attempt
+        try {
+          focus = await runner.focusWindow(focusTarget)
+        } catch (error) {
+          focus = { ok: false, method: null, error: 'FOCUS_ERROR: ' + errorText(error) }
+        }
+        if (focus && focus.ok) break
+        if (attempt < 3) {
+          try { await sleepFn(500) } catch { /* ignore */ }
+        }
+      }
+      emit({
+        event: 'window.focus',
+        requestId,
+        pid: focusTarget,
+        ok: Boolean(focus && focus.ok),
+        method: focus && focus.method ? focus.method : null,
+        attempts: focusAttempts,
+        error: focus && focus.error ? focus.error : null,
+      })
+    }
   }
 
   async function advanceRestarting(config) {
@@ -234,6 +318,39 @@ export function createSupervisorLoop(options = {}) {
         })
         await markRequestFailed(id, 'IDENTITY_MISMATCH: ' + reason, 'kill')
         return
+      }
+
+      if (st.windowSnapshot === null && typeof runner.captureWindow === 'function') {
+        let captured = null
+        try {
+          captured = await runner.captureWindow(pid)
+        } catch (error) {
+          captured = { ok: false, error: 'CAPTURE_ERROR: ' + errorText(error) }
+        }
+        const captureOk = Boolean(captured && captured.ok === true)
+        st.windowSnapshot = captureOk ? captured : null
+        emit({
+          event: 'window.capture',
+          requestId: id,
+          pid,
+          ok: captureOk,
+          showCmd: captured && captured.showCmd != null ? captured.showCmd : null,
+          maximized: Boolean(captured && captured.maximized),
+          minimized: Boolean(captured && captured.minimized),
+          normalRect: captured && captured.normalRect ? captured.normalRect : null,
+          rect: captured && captured.rect ? captured.rect : null,
+          error: captureOk ? null : (captured && captured.error ? captured.error : 'WINDOW_NOT_FOUND'),
+        })
+        if (captureOk) {
+          try {
+            await persistRequest(paths, (req) => {
+              if (!req || req.id !== id || req.status !== 'restarting') return undefined
+              return { ...req, restart: { ...(req.restart || {}), window: captured } }
+            })
+          } catch (error) {
+            emit({ event: 'failed', scope: 'window.capture.persist', requestId: id, error: 'PERSIST_FAILED: ' + errorText(error), stage: 'kill' })
+          }
+        }
       }
 
       emit({ event: 'kill', requestId: id, pid, oldHostPid: st.oldHostPid, oldBootId: st.oldBootId })
@@ -404,32 +521,14 @@ export function createSupervisorLoop(options = {}) {
         newBootId: heartbeat.bootId ?? null,
         launchPid: st.launchPid,
       })
-      if (typeof runner.focusWindow === 'function') {
-        const focusTarget = st.launchPid ?? heartbeat.hostPid ?? null
-        let focus = null
-        let focusAttempts = 0
-        for (let attempt = 1; attempt <= 3; attempt++) {
-          focusAttempts = attempt
-          try {
-            focus = await runner.focusWindow(focusTarget)
-          } catch (error) {
-            focus = { ok: false, method: null, error: 'FOCUS_ERROR: ' + errorText(error) }
-          }
-          if (focus?.ok) break
-          if (attempt < 3) {
-            try { await sleepFn(500) } catch { /* ignore */ }
-          }
-        }
-        emit({
-          event: 'window.focus',
-          requestId: id,
-          pid: focusTarget,
-          ok: Boolean(focus?.ok),
-          method: focus?.method ?? null,
-          attempts: focusAttempts,
-          error: focus?.error ?? null,
-        })
-      }
+      await restoreWindowAfterReady({
+        requestId: id,
+        launchPid: st.launchPid,
+        hostPid: heartbeat.hostPid ?? null,
+        snapshot: st.windowSnapshot,
+        expectedImagePath: config.target?.command ?? '',
+        launchStartedAt: st.launchStartedAt ?? 0,
+      })
       resetPhase()
     }
   }
@@ -460,6 +559,8 @@ export function createSupervisorLoop(options = {}) {
 
     if (newHostReady) {
       const completedAt = now()
+      const recoveredLaunchPid = Number(restart.launchPid) > 0 ? Number(restart.launchPid) : null
+      const recoveredWindowSnapshot = restart.window && restart.window.ok === true ? restart.window : null
       try {
         await persistRequest(paths, (req) => {
           if (!req || req.id !== id || req.status !== 'restarting') return undefined
@@ -489,6 +590,16 @@ export function createSupervisorLoop(options = {}) {
         newBootId: hb.bootId,
         completedAt,
       })
+      if (recoveredLaunchPid !== null || recoveredWindowSnapshot !== null) {
+        await restoreWindowAfterReady({
+          requestId: id,
+          launchPid: recoveredLaunchPid,
+          hostPid: hb.hostPid ?? null,
+          snapshot: recoveredWindowSnapshot,
+          expectedImagePath: config.target?.command ?? '',
+          launchStartedAt: Number(restart.launchStartedAt) || 0,
+        })
+      }
       return
     }
 
@@ -502,6 +613,7 @@ export function createSupervisorLoop(options = {}) {
     st.newHostPid = null
     st.newBootId = null
     st.startedAt = restartStartedAt
+    st.windowSnapshot = restart.window && restart.window.ok === true ? restart.window : null
     const persistedLaunchPidRaw = Number(restart.launchPid)
     const persistedLaunchStartedAtRaw = Number(restart.launchStartedAt)
     const hasPersistedLaunchPid = Number.isInteger(persistedLaunchPidRaw) && persistedLaunchPidRaw > 0
@@ -698,6 +810,7 @@ export function createSupervisorLoop(options = {}) {
       st.newHostPid = null
       st.newBootId = null
       st.startedAt = nowMs
+      st.windowSnapshot = null
       await advanceRestarting(config)
     }
   }

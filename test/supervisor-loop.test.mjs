@@ -263,6 +263,81 @@ test('direct: wait while active; restarting persisted before kill; launch; old h
   assert.equal(h.logs.filter((e) => e.event === 'decision').length, 1)
 })
 
+test('window placement: capture before kill, persist part of the request, restore after ready', async (t) => {
+  const h = makeHarness(t, { start: T })
+  h.writeHeartbeat({ updatedAt: T, activeCount: 1, activeAgents: [{ id: 's1', origin: 'root' }], quietSince: null, lastActivityAt: T })
+  const req = createRestartRequest({
+    id: 'req-window',
+    requestedBy: 's1',
+    createdAt: T,
+    config: h.config,
+    activeAgents: [{ id: 's1', origin: 'root' }],
+  })
+  h.writeRequest(req)
+  const captureCalls = []
+  const restoreCalls = []
+  h.runner.captureWindow = async (pid) => {
+    captureCalls.push(pid)
+    return {
+      ok: true,
+      schema: 'dsh-auto-restart.window.v1',
+      pid,
+      rect: { left: -7, top: -7, right: 2759, bottom: 1129 },
+      normalRect: { left: 728, top: 150, right: 2023, bottom: 979 },
+      showCmd: 3,
+      maximized: true,
+      minimized: false,
+      capturedAt: '2026-12-22T12:00:00.000Z',
+    }
+  }
+  h.runner.restoreWindow = async (snapshot, opts) => {
+    restoreCalls.push({ snapshot, opts })
+    return {
+      ok: true,
+      focusOk: true,
+      placementAttempted: true,
+      placementOk: true,
+      method: 'SetForegroundWindow',
+      pid: opts.launchPid,
+      attempts: 2,
+      waitedMs: 150,
+    }
+  }
+  const loop = h.makeLoop()
+  await loop.tick()
+  assert.equal(h.readRequest().status, 'pending')
+
+  h.clock.set(T + 3000)
+  h.writeHeartbeat({ updatedAt: T + 3000, activeCount: 0, activeAgents: [], quietSince: T, lastActivityAt: T })
+  h.readyQueue.push(
+    { bootId: 'boot-old', hostPid: 2222, killPid: 1111, updatedAt: T + 3000, activeCount: 0 },
+    { bootId: 'boot-new', hostPid: 2222, updatedAt: T + 3000, activeCount: 0 },
+  )
+  await loop.tick()
+  await loop.tick()
+  const done = h.readRequest()
+  assert.equal(done.status, 'completed')
+  assert.deepEqual(captureCalls, [1111])
+  assert.ok(done.restart.window)
+  assert.equal(done.restart.window.showCmd, 3)
+  assert.equal(done.restart.window.maximized, true)
+  assert.equal(done.restart.window.normalRect.left, 728)
+  assert.equal(done.restart.window.title, undefined)
+  assert.equal(restoreCalls.length, 1)
+  assert.equal(restoreCalls[0].opts.launchPid, 3333)
+  assert.equal(restoreCalls[0].opts.hostPid, 2222)
+  assert.equal(restoreCalls[0].opts.timeoutMs, 30000)
+  assert.equal(restoreCalls[0].opts.pollMs, 250)
+  assert.equal(restoreCalls[0].snapshot.normalRect.left, 728)
+  const idxCapture = h.logs.findIndex((e) => e.event === 'window.capture')
+  const idxKill = h.logs.findIndex((e) => e.event === 'kill')
+  assert.ok(idxCapture >= 0 && idxCapture < idxKill, 'window snapshot is captured before kill')
+  assert.ok(h.logs.some((e) => e.event === 'window.capture' && e.ok === true && e.maximized === true))
+  assert.ok(h.logs.some((e) => e.event === 'window.restore' && e.ok === true && e.focusOk === true && e.placementOk === true))
+  assert.ok(h.logs.some((e) => e.event === 'window.focus' && e.ok === true && e.placementOk === true))
+  assert.equal(h.calls.focus.length, 0, 'legacy AppActivate path is not called when restoreWindow exists')
+})
+
 test('deferred: await-poll; due poll records activity once across concurrent/sequential ticks; idle window; restart', async (t) => {
   const h = makeHarness(t, { start: T })
   h.writeHeartbeat({ updatedAt: T, activeCount: 1, activeAgents: [{ id: 's1' }, { id: 's2' }], quietSince: null, lastActivityAt: T })

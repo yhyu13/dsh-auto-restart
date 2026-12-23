@@ -12,12 +12,15 @@ export const FILE_NAMES = Object.freeze({
   supervisorLog: 'supervisor.log',
   hostOut: 'host-out.log',
   hostErr: 'host-err.log',
+  humanBusy: 'human-busy.json',
 })
 
 export const DEFAULTS = Object.freeze({
   pollIntervalMs: 300000,
   idleWindowMs: 300000,
   directGraceMs: 2000,
+  humanInputGuardMs: 5000,
+  manualGraceMs: 5000,
   heartbeatIntervalMs: 500,
   readyTimeoutMs: 120000,
   heartbeatStaleMs: 5000,

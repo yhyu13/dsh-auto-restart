@@ -841,3 +841,89 @@ test('SEC-1: process image mismatch aborts kill and logs identity.mismatch', asy
   assert.ok(h.logs.some((e) => e.event === 'failed' && /^IDENTITY_MISMATCH: IMAGE_MISMATCH/.test(e.error)))
   assert.equal(loop.getState().phase, 'idle')
 })
+
+
+test('human-input guard: recent typing holds direct restart, then restart proceeds once idle', async (t) => {
+  const h = makeHarness(t, { start: T })
+  h.clock.set(T + 3000)
+  h.writeHeartbeat({ updatedAt: T + 3000, activeCount: 0, activeAgents: [], quietSince: T, lastActivityAt: T })
+  const req = createRestartRequest({
+    id: 'req-human-input',
+    requestedBy: 's1',
+    createdAt: T,
+    config: h.config,
+    activeAgents: [],
+  })
+  assert.equal(req.mode, 'direct')
+  h.writeRequest(req)
+  let idleValue = 1200
+  let queries = 0
+  const loop = h.makeLoop({ humanInputIdleMs: async () => { queries++; return idleValue } })
+
+  await loop.tick()
+  assert.equal(h.readRequest().status, 'pending', 'recent keyboard input must hold the restart')
+  assert.equal(h.calls.kill.length, 0)
+  assert.equal(loop.getState().phase, 'idle')
+  assert.equal(queries, 1)
+  assert.equal(h.logs.filter((e) => e.event === 'tick.wait' && e.reason === 'human-input').length, 1)
+
+  // Still typing two seconds later: no kill, no duplicate wait spam.
+  h.clock.set(T + 5000)
+  h.writeHeartbeat({ updatedAt: T + 5000, activeCount: 0, activeAgents: [], quietSince: T, lastActivityAt: T })
+  await loop.tick()
+  assert.equal(h.readRequest().status, 'pending')
+  assert.equal(h.calls.kill.length, 0)
+  assert.equal(queries, 2)
+  assert.equal(h.logs.filter((e) => e.event === 'tick.wait' && e.reason === 'human-input').length, 1)
+
+  // Human has been idle for 6 seconds: the held restart proceeds.
+  idleValue = 6000
+  h.readyQueue.push(
+    { bootId: 'boot-old', hostPid: 2222, killPid: 1111, updatedAt: T + 5000, activeCount: 0 },
+    { bootId: 'boot-new', hostPid: 2222, updatedAt: T + 5000, activeCount: 0 },
+  )
+  await loop.tick()
+  assert.equal(h.readRequest().status, 'restarting')
+  assert.equal(h.calls.kill.length, 1)
+  assert.equal(queries, 3)
+})
+
+
+test('human-busy lease: fresh busy=true holds restart, then busy=false proceeds', async (t) => {
+  const h = makeHarness(t, { start: T })
+  h.clock.set(T + 3000)
+  h.writeHeartbeat({ updatedAt: T + 3000, activeCount: 0, activeAgents: [], quietSince: T, lastActivityAt: T })
+  const req = createRestartRequest({
+    id: 'req-human-busy',
+    requestedBy: 's1',
+    createdAt: T,
+    config: h.config,
+    activeAgents: [],
+  })
+  assert.equal(req.mode, 'direct')
+  h.writeRequest(req)
+  writeJsonAtomic(h.paths.humanBusy, { busy: true, updatedAt: T + 3000 })
+  const loop = h.makeLoop()
+
+  await loop.tick()
+  assert.equal(h.readRequest().status, 'pending')
+  assert.equal(h.calls.kill.length, 0)
+  assert.equal(h.logs.filter((e) => e.event === 'tick.wait' && e.reason === 'human-busy').length, 1)
+
+  h.clock.set(T + 5000)
+  h.writeHeartbeat({ updatedAt: T + 5000, activeCount: 0, activeAgents: [], quietSince: T, lastActivityAt: T })
+  writeJsonAtomic(h.paths.humanBusy, { busy: true, updatedAt: T + 5000 })
+  await loop.tick()
+  assert.equal(h.readRequest().status, 'pending')
+  assert.equal(h.calls.kill.length, 0)
+  assert.equal(h.logs.filter((e) => e.event === 'tick.wait' && e.reason === 'human-busy').length, 1)
+
+  writeJsonAtomic(h.paths.humanBusy, { busy: false, updatedAt: T + 5000 })
+  h.readyQueue.push(
+    { bootId: 'boot-old', hostPid: 2222, killPid: 1111, updatedAt: T + 5000, activeCount: 0 },
+    { bootId: 'boot-new', hostPid: 2222, updatedAt: T + 5000, activeCount: 0 },
+  )
+  await loop.tick()
+  assert.equal(h.readRequest().status, 'restarting')
+  assert.equal(h.calls.kill.length, 1)
+})

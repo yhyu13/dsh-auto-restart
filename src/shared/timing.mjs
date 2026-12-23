@@ -40,6 +40,7 @@ export function createRestartRequest({
   config = {},
   activeAgents = [],
   runningJobs = [],
+  manual = false,
 } = {}) {
   if (!id || typeof id !== 'string') throw new Error('createRestartRequest: id is required')
   const pollIntervalMs = positiveOr(config.pollIntervalMs, DEFAULTS.pollIntervalMs)
@@ -52,6 +53,8 @@ export function createRestartRequest({
     id,
     status: 'pending',
     mode,
+    manual: manual === true,
+    manualGraceMs: positiveOr(config.manualGraceMs, DEFAULTS.manualGraceMs),
     createdAt,
     requestedBy: requestedBy ?? null,
     reason: typeof reason === 'string' ? reason : '',
@@ -127,6 +130,14 @@ export function evaluateRestart({ request, heartbeat, now = Date.now(), staleMs 
   const activeAgents = Array.isArray(heartbeat.activeAgents) ? heartbeat.activeAgents : []
   const runningJobs = Array.isArray(heartbeat.runningJobs) ? heartbeat.runningJobs : []
   const quietSince = quietSinceOf(request, heartbeat)
+
+  if (request.manual === true) {
+    const manualGrace = positiveOr(request.manualGraceMs, DEFAULTS.manualGraceMs)
+    const createdAt = Number.isFinite(request.createdAt) ? request.createdAt : now
+    if (now - createdAt < manualGrace) {
+      return { kind: 'wait', reason: 'manual-grace', remainingMs: manualGrace - (now - createdAt) }
+    }
+  }
 
   if (request.mode === 'direct') {
     if (activeCount > 0) return { kind: 'wait', reason: 'active', activeCount }

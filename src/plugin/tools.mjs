@@ -166,19 +166,22 @@ export function createToolDefinitions(deps = {}) {
       if (crossSession) return JSON.stringify(crossSession)
       const targetSessionId = caller
       const nowMs = now()
+      const manualRequest = args.manual === true
       const observed = await observeActivity(ctx, nowMs)
       const activeAgents = observed.activeAgents.map((a) => ({ ...a }))
-      if (!activeAgents.some((a) => a && a.id === caller)) {
+      if (!manualRequest && !activeAgents.some((a) => a && a.id === caller)) {
         activeAgents.push({ id: caller, origin: 'root' })
       }
       const runningJobs = observed.runningJobs.map((j) => ({ ...j }))
-      const decision = computeRequestMode({ callerSessionId: caller, activeAgents, runningJobs })
+      // A manual restart must treat every actually observed running agent (including the caller's
+      // own session) as active: never exclude the caller and never fabricate it as active.
+      const decision = computeRequestMode({ callerSessionId: manualRequest ? null : caller, activeAgents, runningJobs })
       const requestId = 'req-' + randomUUID()
       const request = createRestartRequest({
         id: requestId,
         requestedBy: caller,
         reason,
-        manual: args.manual === true,
+        manual: manualRequest,
         createdAt: nowMs,
         config,
         activeAgents,

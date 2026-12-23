@@ -8,6 +8,8 @@ import { ensureConfigFile, loadEffectiveConfig } from '../shared/config.mjs'
 import { deriveTargetFromProcess } from './target.mjs'
 import { createHeartbeatTracker } from './heartbeat.mjs'
 import { registerTools } from './tools.mjs'
+import { registerHumanRestartCommand } from './human-command.mjs'
+import { registerStatusRoute } from './status-route.mjs'
 import { resumePendingOnBoot } from './resume.mjs'
 import { ensureSupervisor, startSupervisorWatch } from './supervisor-control.mjs'
 
@@ -123,24 +125,45 @@ export function createPluginRuntime(ctx, config = {}, deps = {}) {
   }
 
   // 3. Tools registration
+  const toolDeps = {
+    ctx,
+    homeDir,
+    env,
+    paths,
+    config: effectiveConfig,
+    getConfig: () => effectiveConfig,
+    tracker,
+    log,
+    now,
+  }
   let toolsDisposer = null
   try {
-    toolsDisposer = registerTools(ctx, {
-      ctx,
-      homeDir,
-      env,
-      paths,
-      config: effectiveConfig,
-      getConfig: () => effectiveConfig,
-      tracker,
-      log,
-      now,
-    })
+    toolsDisposer = registerTools(ctx, toolDeps)
     addCleanup(() => {
       try { if (typeof toolsDisposer === 'function') toolsDisposer() } catch { /* ignore */ }
     })
   } catch (error) {
     log('tools.register_failed', { error: errorText(error) })
+  }
+
+  // 3b. Human-facing /restart-dsh command (Settings button uses it)
+  let humanCommandDisposer = null
+  try {
+    humanCommandDisposer = registerHumanRestartCommand(ctx, toolDeps)
+    if (typeof humanCommandDisposer === 'function') addCleanup(humanCommandDisposer)
+    log('command.register', { name: 'restart-dsh', ok: Boolean(humanCommandDisposer) })
+  } catch (error) {
+    log('command.register_failed', { name: 'restart-dsh', error: errorText(error) })
+  }
+
+  // 3c. Read-only status route for the account-menu UI
+  let statusRouteDisposer = null
+  try {
+    statusRouteDisposer = registerStatusRoute(ctx, { paths, getConfig: () => effectiveConfig, log, now })
+    if (typeof statusRouteDisposer === 'function') addCleanup(statusRouteDisposer)
+    log('status_route.register', { path: '/dsh-auto-restart/status', ok: Boolean(statusRouteDisposer) })
+  } catch (error) {
+    log('status_route.register_failed', { error: errorText(error) })
   }
 
   // 4. Ensure supervisor + watch

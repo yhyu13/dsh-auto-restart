@@ -178,6 +178,7 @@ export function createToolDefinitions(deps = {}) {
         id: requestId,
         requestedBy: caller,
         reason,
+        manual: args.manual === true,
         createdAt: nowMs,
         config,
         activeAgents,

@@ -64,6 +64,7 @@ export function createSupervisorLoop(options = {}) {
   const sleepFn = typeof options.sleep === 'function' ? options.sleep : sharedSleep
   const isPidAliveFn = typeof options.isPidAlive === 'function' ? options.isPidAlive : sharedIsPidAlive
   const shouldStop = typeof options.shouldStop === 'function' ? options.shouldStop : null
+  const humanInputIdleMs = typeof options.humanInputIdleMs === 'function' ? options.humanInputIdleMs : null
   const defaultLog = (event) => {
     try { appendJsonl(paths.supervisorLog, event) } catch {}
   }
@@ -738,6 +739,42 @@ export function createSupervisorLoop(options = {}) {
     }
 
     if (decision.kind === 'restart') {
+      // Client-driven typing/draft lease: only actual keyboard input or a non-empty
+      // composer draft holds the restart (mouse movement no longer delays it).
+      try {
+        const busyRecord = readJson(paths.humanBusy, null)
+        if (busyRecord && busyRecord.busy === true && Number.isFinite(busyRecord.updatedAt) && nowMs - busyRecord.updatedAt <= 3500) {
+          const waitKey = request.id + ':human-busy'
+          if (lastWaitKey !== waitKey) {
+            lastWaitKey = waitKey
+            emit({ event: 'tick.wait', requestId: request.id, mode: request.mode, reason: 'human-busy', activeCount: heartbeat?.activeCount ?? null })
+          }
+          return
+        }
+      } catch { /* ignore */ }
+      // Legacy fallback used only when a provider is injected (unit tests).
+      // Do not take the app away while the human is actively typing or clicking.
+      const humanInputGuardMs = toPositiveInt(config.humanInputGuardMs, DEFAULTS.humanInputGuardMs)
+      let inputIdleMs = null
+      if (typeof humanInputIdleMs === 'function') {
+        try { inputIdleMs = await humanInputIdleMs() } catch { inputIdleMs = null }
+      }
+      if (Number.isFinite(inputIdleMs) && inputIdleMs >= 0 && inputIdleMs < humanInputGuardMs) {
+        const waitKey = request.id + ':human-input'
+        if (lastWaitKey !== waitKey) {
+          lastWaitKey = waitKey
+          emit({
+            event: 'tick.wait',
+            requestId: request.id,
+            mode: request.mode,
+            reason: 'human-input',
+            activeCount: heartbeat?.activeCount ?? null,
+            inputIdleMs: Math.round(inputIdleMs),
+            humanInputGuardMs,
+          })
+        }
+        return
+      }
       lastWaitKey = null
       const invalid = validateTarget(config.target)
       if (invalid) {

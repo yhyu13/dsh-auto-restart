@@ -8,7 +8,8 @@
     ".": "./index.js",
     "./supervisor": "./src/supervisor/main.mjs",
     "./shared": "./src/shared/index.mjs",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
   },
   "files": [
     "index.js",
@@ -16,7 +17,8 @@
     "src",
     "test",
     "scripts",
-    "README.md"
+    "README.md",
+    "lib"
   ],
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
@@ -36,6 +38,18 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-api-workspace-controller"
+      ]
     }
   }
 }

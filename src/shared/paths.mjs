@@ -27,5 +27,6 @@ export function createPaths(homeDir) {
     supervisorLog: f(FILE_NAMES.supervisorLog),
     hostOut: f(FILE_NAMES.hostOut),
     hostErr: f(FILE_NAMES.hostErr),
+    humanBusy: f(FILE_NAMES.humanBusy),
   }
 }

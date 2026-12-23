@@ -46,14 +46,15 @@ export function createRestartRequest({
   const pollIntervalMs = positiveOr(config.pollIntervalMs, DEFAULTS.pollIntervalMs)
   const idleWindowMs = positiveOr(config.idleWindowMs, DEFAULTS.idleWindowMs)
   const directGraceMs = positiveOr(config.directGraceMs, DEFAULTS.directGraceMs)
-  const decision = computeRequestMode({ callerSessionId: requestedBy, activeAgents, runningJobs })
+  const manualRequest = manual === true
+  const decision = computeRequestMode({ callerSessionId: manualRequest ? null : requestedBy, activeAgents, runningJobs })
   const mode = decision.mode
   return {
     version: 1,
     id,
     status: 'pending',
     mode,
-    manual: manual === true,
+    manual: manualRequest,
     manualGraceMs: positiveOr(config.manualGraceMs, DEFAULTS.manualGraceMs),
     createdAt,
     requestedBy: requestedBy ?? null,

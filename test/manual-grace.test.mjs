@@ -24,3 +24,21 @@ test('manual restart waits the 5s manualGraceMs even when idle', () => {
   decision = evaluateRestart({ request: automatic, heartbeat, now: T + 1000, staleMs: 5000, hostAlive: true })
   assert.equal(decision.kind, 'restart')
 })
+
+test('manual request keeps caller as active: running caller => deferred', () => {
+  const request = createRestartRequest({
+    id: 'manual-running', requestedBy: 's1', createdAt: 1000,
+    config: { pollIntervalMs: 300000, idleWindowMs: 300000, directGraceMs: 2000, manualGraceMs: 5000 },
+    activeAgents: [{ id: 's1', origin: 'root' }], runningJobs: [], manual: true,
+  })
+  assert.equal(request.mode, 'deferred')
+  assert.equal(request.activeAtRequest, 1)
+  assert.equal(request.otherActiveAtRequest, 1)
+  const idle = createRestartRequest({
+    id: 'manual-idle', requestedBy: 's1', createdAt: 1000,
+    config: { pollIntervalMs: 300000, idleWindowMs: 300000, directGraceMs: 2000, manualGraceMs: 5000 },
+    activeAgents: [], runningJobs: [], manual: true,
+  })
+  assert.equal(idle.mode, 'direct')
+  assert.equal(idle.activeAtRequest, 0)
+})

@@ -13,6 +13,7 @@ Read the newest `dsh web: http://127.0.0.1:<port>/?token=<token>` line from `~/.
 
 ## Calls
 
+- Auth: `GET` the newest `dsh web: ...?token=` URL once to get the `dsh-auth` cookie (appending `?token=` to API paths does not work). Helper: `node scripts/external-driver.mjs <status|restart|prompt|cancel> ...`.
 - `GET <base>/dsh-auto-restart/status` — active/pending restart, auto-resume registrations, human-input guard.
 - `POST <base>/dsh-auto-restart/restart` — JSON `{ reason, sessionId, continuePrompt }`; manual restart with 5s cancel grace and idle/human/draft safety guards.
 - `POST <base>/dsh-auto-restart/cancel` — JSON `{ requestId? }`.

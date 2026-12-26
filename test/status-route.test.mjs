@@ -23,7 +23,7 @@ test('status route reports pending/resuming auto-resume entries and request mode
   assert.equal(payload.autoResume.count, 2)
   assert.deepEqual(payload.autoResume.entries.map((e) => e.id), ['r1', 'r3'])
   assert.equal(payload.autoResume.entries[0].promptPreview, 'first prompt')
-  assert.deepEqual(payload.request, { id: 'req-1', status: 'pending', mode: 'deferred', nextPollAt: 1234 })
+  assert.deepEqual(payload.request, { id: 'req-1', status: 'pending', mode: 'deferred', nextPollAt: 1234, createdAt: null, manualGraceMs: null, manual: false })
   assert.equal(payload.guard.humanInputGuardMs, 5000)
 
   const captured = []

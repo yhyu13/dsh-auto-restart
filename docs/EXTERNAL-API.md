@@ -2,11 +2,20 @@
 
 Other coding agents can drive DeepSeek Harness through the local authenticated Web GUI server. No separate MCP server is required to start.
 
-## Discovery
+## Discovery and authentication
 
-1. Read the newest `dsh web: http://127.0.0.1:<port>/?token=<token>` line from `~/.dsh/auto-restart/host-out.log` (or the host stdout you launched with).
-2. Use the same origin and token for all requests below. Do not print the token in logs or commit it.
+1. Read the newest `dsh web: http://127.0.0.1:<port>/?token=<token>` line from `~/.dsh/auto-restart/host-out.log` (or the host stdout you launched with). Treat the full URL as a secret.
+2. **Exchange the token for the session cookie first:** `GET` the full token URL once (e.g. with a cookie jar). DSH answers with `Set-Cookie: dsh-auth-...`. Subsequent API calls use that cookie only — appending `?token=` directly to `/dsh-auto-restart/*` returns 401.
 3. All endpoints require the live DSH web Peer (`auth: 'required'`); unauthenticated requests return 401/403/503.
+
+Use the bundled helper (handles the cookie exchange):
+
+```bash
+node scripts/external-driver.mjs status
+node scripts/external-driver.mjs restart --sessionId session-... --reason "RSI loop" --continuePrompt "继续验证"
+node scripts/external-driver.mjs prompt --sessionId session-... --prompt "回报测试结果" --requestId rsi-step-1
+node scripts/external-driver.mjs cancel
+```
 
 ## Endpoints
 
@@ -25,11 +34,12 @@ Other coding agents can drive DeepSeek Harness through the local authenticated W
 
 ```powershell
 $line = (Get-Content "$env:USERPROFILE\.dsh\auto-restart\host-out.log" | Select-String 'dsh web: http://127\.0\.0\.1:' | Select-Object -Last 1).Line
-$base = ($line -split 'dsh web: ')[1]
-$headers = @{ 'content-type' = 'application/json' }
-Invoke-RestMethod "$base/dsh-auto-restart/status" | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Method Post "$base/dsh-auto-restart/restart" -Headers $headers -Body (@{ reason='RSI loop'; sessionId='session-...'; continuePrompt='继续验证本次改动' } | ConvertTo-Json)
-Invoke-RestMethod -Method Post "$base/dsh-auto-restart/prompt" -Headers $headers -Body (@{ sessionId='session-...'; prompt='跑完测试后回报结果'; requestId='rsi-step-1' } | ConvertTo-Json)
+$url = ($line -split 'dsh web: ')[1].Trim()
+$s = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+Invoke-WebRequest $url -WebSession $s -UseBasicParsing | Out-Null   # exchanges the token for the dsh-auth cookie
+$u = [Uri]$url; $origin = $u.GetLeftPart([UriPartial]::Authority)
+Invoke-RestMethod ("$origin/dsh-auto-restart/status") -WebSession $s | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Method Post ("$origin/dsh-auto-restart/restart") -WebSession $s -ContentType 'application/json' -Body (@{ reason='RSI loop'; sessionId='session-...'; continuePrompt='继续验证本次改动' } | ConvertTo-Json)
 ```
 
 ## RSI iteration loop

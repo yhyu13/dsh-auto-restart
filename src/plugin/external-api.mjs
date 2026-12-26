@@ -3,6 +3,15 @@ import { createToolDefinitions } from './tools.mjs'
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
 
+function safeHandler(fn, log) {
+  return async (req, res) => {
+    try { await fn(req, res) } catch (error) {
+      try { log('external_api.unhandled_error', { error: error?.message || String(error) }) } catch { /* ignore */ }
+      try { if (!res.headersSent) json(res, 500, { ok: false, error: 'UNHANDLED: ' + (error?.message || String(error)) }) } catch { /* ignore */ }
+    }
+  }
+}
+
 function json(res, status, payload) {
   res.writeHead(status, JSON_HEADERS)
   res.end(JSON.stringify(payload))
@@ -79,7 +88,7 @@ export function registerExternalApi(ctx, deps = {}) {
     const routes = [
       {
         path: '/dsh-auto-restart/restart',
-        handler: async (req, res) => {
+        handler: safeHandler(async (req, res) => {
           if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'METHOD_NOT_ALLOWED' })
           if (!restartTool) return json(res, 503, { ok: false, error: 'RESTART_TOOL_UNAVAILABLE' })
           let body
@@ -105,11 +114,11 @@ export function registerExternalApi(ctx, deps = {}) {
             log('external_api.restart_error', { error: error?.message || String(error) })
             json(res, 500, { ok: false, error: error?.message || String(error) })
           }
-        },
+        }),
       },
       {
         path: '/dsh-auto-restart/cancel',
-        handler: async (req, res) => {
+        handler: safeHandler(async (req, res) => {
           if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'METHOD_NOT_ALLOWED' })
           if (!cancelTool) return json(res, 503, { ok: false, error: 'CANCEL_TOOL_UNAVAILABLE' })
           let body
@@ -123,11 +132,11 @@ export function registerExternalApi(ctx, deps = {}) {
           } catch (error) {
             json(res, 500, { ok: false, error: error?.message || String(error) })
           }
-        },
+        }),
       },
       {
         path: '/dsh-auto-restart/prompt',
-        handler: async (req, res) => {
+        handler: safeHandler(async (req, res) => {
           if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'METHOD_NOT_ALLOWED' })
           let body
           try { body = await readBody(req) } catch (error) { return json(res, 413, { ok: false, error: error.message || 'BODY_TOO_LARGE' }) }
@@ -153,7 +162,7 @@ export function registerExternalApi(ctx, deps = {}) {
             log('external_api.prompt_error', { requestId: promptRequest.requestId, sessionId: promptRequest.sessionId, error: error?.message || String(error) })
             json(res, 502, { ok: false, error: error?.message || String(error) })
           }
-        },
+        }),
       },
     ]
     for (const route of routes) {

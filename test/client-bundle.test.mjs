@@ -74,7 +74,11 @@ test('client bundle registers restart Settings section and icon', async () => {
     uiSession: { adapter: { current: { getSnapshot() { return { key: 'session-a' } }, subscribe() { return () => {} } } } },
   }
   exp2.apply(ctx)
-  assert.deepEqual(injections.sort(), ['settings.section', 'settings.section.icon'].sort())
+  assert.equal(injections.filter((n) => n === 'settings.section').length, 1)
+  assert.equal(injections.filter((n) => n === 'settings.section.icon').length, 1)
+  assert.equal(injections.filter((n) => n === 'conversation.chat.commandview').length, 2)
+  const commandViews = registrations.filter((r) => r.options.name === 'conversation.chat.commandview')
+  assert.deepEqual(commandViews.map((r) => r.options.key).sort(), ['restart-dsh', 'restart-dsh-cancel'])
   const section = registrations.find((r) => r.options.name === 'settings.section')
   assert.ok(section, 'settings.section registered')
   assert.equal(section.options.id, 'restart-dsh')

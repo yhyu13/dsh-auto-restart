@@ -25,6 +25,9 @@ export function createStatusPayload({ paths, getConfig, now = Date.now } = {}) {
         status: current.status,
         mode: current.mode ?? null,
         nextPollAt: Number.isFinite(current.nextPollAt) ? current.nextPollAt : null,
+        createdAt: Number.isFinite(current.createdAt) ? current.createdAt : null,
+        manualGraceMs: Number.isFinite(current.manualGraceMs) ? current.manualGraceMs : null,
+        manual: current.manual === true,
       }
     }
   } catch { request = null }

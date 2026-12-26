@@ -10,6 +10,7 @@ import { createHeartbeatTracker } from './heartbeat.mjs'
 import { registerTools } from './tools.mjs'
 import { registerHumanRestartCommand } from './human-command.mjs'
 import { registerStatusRoute } from './status-route.mjs'
+import { registerExternalApi } from './external-api.mjs'
 import { resumePendingOnBoot } from './resume.mjs'
 import { ensureSupervisor, startSupervisorWatch } from './supervisor-control.mjs'
 
@@ -164,6 +165,22 @@ export function createPluginRuntime(ctx, config = {}, deps = {}) {
     log('status_route.register', { path: '/dsh-auto-restart/status', ok: Boolean(statusRouteDisposer) })
   } catch (error) {
     log('status_route.register_failed', { error: errorText(error) })
+  }
+
+  // 3d. Authenticated external-driver HTTP API
+  let externalApiDisposer = null
+  try {
+    externalApiDisposer = registerExternalApi(ctx, {
+      paths,
+      getConfig: () => effectiveConfig,
+      log,
+      now,
+      definitions: typeof toolsDisposer === 'function' ? toolsDisposer.definitions : undefined,
+    })
+    if (typeof externalApiDisposer === 'function') addCleanup(externalApiDisposer)
+    log('external_api.register', { ok: Boolean(externalApiDisposer) })
+  } catch (error) {
+    log('external_api.register_failed', { error: errorText(error) })
   }
 
   // 4. Ensure supervisor + watch

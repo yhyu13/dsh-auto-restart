@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { PLUGIN_NAME, PLUGIN_VERSION, DEFAULTS } from '../shared/constants.mjs'
 import { resolveHomeDir, createPaths } from '../shared/paths.mjs'
 import { appendJsonl, ensureDirSync } from '../shared/fs-store.mjs'
+import { normalizeLogEvent } from '../shared/logging.mjs'
 import { ensureConfigFile, loadEffectiveConfig } from '../shared/config.mjs'
 import { deriveTargetFromProcess } from './target.mjs'
 import { createHeartbeatTracker } from './heartbeat.mjs'
@@ -38,10 +39,15 @@ export function createPluginRuntime(ctx, config = {}, deps = {}) {
   const pluginRoot = deps.pluginRoot ?? defaultPluginRoot
   const now = typeof deps.now === 'function' ? deps.now : Date.now
 
+  let lastLoggedSupervisorPid = null
   const log = (event, fields = {}) => {
     try {
       const payload = { event, ...(fields && typeof fields === 'object' && !Array.isArray(fields) ? fields : {}) }
-      appendJsonl(paths.pluginLog, payload)
+      const normalized = normalizeLogEvent(payload)
+      // Suppress repeated same-pid reuse heartbeats: heartbeat.json already records liveness.
+      if (normalized.event === 'supervisor.reuse' && normalized.pid === lastLoggedSupervisorPid) return
+      if (normalized.event === 'supervisor.reuse') lastLoggedSupervisorPid = normalized.pid
+      appendJsonl(paths.pluginLog, normalized)
     } catch { /* ignore logging failures */ }
   }
 

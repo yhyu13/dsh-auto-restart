@@ -8,6 +8,7 @@ import {
   readJson,
 } from '../shared/fs-store.mjs'
 import { createPaths } from '../shared/paths.mjs'
+import { normalizeLogEvent } from '../shared/logging.mjs'
 import { resolveHomeDir } from '../shared/paths.mjs'
 import { createSupervisorLoop } from './loop.mjs'
 
@@ -150,7 +151,7 @@ export async function main(argv = process.argv.slice(2), opts = {}) {
   const log = typeof opts.log === 'function'
     ? opts.log
     : (event) => {
-        try { appendJsonl(paths.supervisorLog, event) } catch {}
+        try { appendJsonl(paths.supervisorLog, normalizeLogEvent(event)) } catch {}
       }
 
   const lock = acquireSingletonLock({
